@@ -1,0 +1,121 @@
+{
+  "version": 0,
+  "parent_version": null,
+  "global_guardrails": [
+    "Preserve every parent capability invariant. Add difficulty through interacting rules and dependencies. State all data, valid inputs, event order, precedence, tie-breaks, and exact output fields.",
+    "Use Solve-First for math, logic, and agent_ops. Write and run a deterministic Python solver, use its exact stdout as the reference answer, and require the exact value or structured answer inside <answer>...</answer>.",
+    "For every inline worked example, assert each intermediate value and the final value in the reference solver before printing the final answer. Use the same rules in the prompt, solver, and verifier.",
+    "Ask for the exact discrete result or a compact exact witness. Avoid coarse logs, threshold crossings, or any output transform that lets many wrong intermediate values pass.",
+    "Keep tasks tractable without tools through a derivation, invariant, or small state trace. Avoid difficulty that comes from over 100 blind iterations, large tables of filler, or arbitrary arithmetic.",
+    "For code, request a standalone Python block and validate the public interface against an independent oracle. Keep every verifier input and operation sequence within the published bounds. Use the sandbox's safety policy without custom AST bans on underscore-prefixed attributes.",
+    "Keep solvers and verifiers deterministic and within the sandbox time and module limits. Reject malformed and trivial candidates, the parent reference, and at least two plausible errors that target different rules.",
+    "Check that each added rule matters on a small witness. When the ladder saturates, couple two rules so the familiar shortcut yields a plausible but verifiably wrong answer."
+  ],
+  "tracks": {
+    "code": {
+      "difficulty_guidance": "Preserve the parent's core algorithmic behavior and make it observable in the new interface. Choose tight bounds that permit a simple independent oracle on short cases and a meaningful worst case within those same bounds.",
+      "operators": [
+        {
+          "name": "reversible_updates",
+          "weight": 1.0,
+          "description": "Expose a lossy incremental representation by requiring exact results after an update reverses an earlier effect.",
+          "instructions": "Keep the baseline computation as a query. Add a delete, replace, or rollback with precise identity and ordering semantics. Design a trace where a deletion unmasks an interval, changes a tie winner, or restores a boundary that a lossy cache discarded.",
+          "verifier_pattern": "Recompute queries independently from the active input after every update. Check repeated values with different identities, the reversal witness, empty state, and independent instances."
+        },
+        {
+          "name": "ordered_chunk_composition",
+          "weight": 1.0,
+          "description": "Require two adjacent chunks to compose without losing state at their boundary.",
+          "instructions": "Preserve the original semantics on a single chunk. Introduce chunk splits where a delimiter remains open, a run continues, or a duplicate crosses a boundary. Make grouping irrelevant but order significant. Define empty chunks, finalization, and any per-chunk return values.",
+          "verifier_pattern": "Compute expected answers from the direct whole-input semantics and check exact incremental results where required. Split the same witnesses at different legal boundaries, including empty chunks."
+        },
+        {
+          "name": "coupled_result_witness",
+          "weight": 1.0,
+          "description": "Require a canonical witness whose tie-break depends on the completed computation.",
+          "instructions": "Keep the original exact aggregate, rank, or optimum and require a compact witness derived from its winning state. Choose multiple equal primary outcomes where an earlier tie-break or a locally best witness produces the wrong canonical result. Define index bases, tie precedence, and empty input.",
+          "verifier_pattern": "Enumerate witnesses for small inputs and rank them by the full declared objective. Check every output field, including cases where the primary result is correct and the witness is wrong."
+        }
+      ]
+    },
+    "math": {
+      "difficulty_guidance": "Use exact integer or rational arithmetic. Build an instance with a short derivation whose constraints interact. Require the exact count, optimum, or quantity computed from the parent capability.",
+      "operators": [
+        {
+          "name": "conditional_overlap",
+          "weight": 1.0,
+          "description": "Make a conditioning rule change which overlapping cases contribute to the exact answer.",
+          "instructions": "Define a quota, exclusion, or conditioning event that cuts across two otherwise tempting case partitions. Choose small data where their intersection is nonempty and matters. Keep the original conditions active and ask for the exact count or reduced probability.",
+          "verifier_pattern": "Enumerate a small domain independently and assert the denominator, overlap correction, and final exact value. Use decoys that double-count the intersection or keep the unconditional denominator."
+        },
+        {
+          "name": "inverse_boundary_constraints",
+          "weight": 1.0,
+          "description": "Recover a shared hidden quantity from exact constraints before applying a tight boundary.",
+          "instructions": "Construct the data backward from a known solution. Couple observations across phases, residue classes, or equations so each observation permits a tempting local solution. Set a precise lower or upper bound that changes which jointly feasible result wins.",
+          "verifier_pattern": "Verify the shared constraints and uniqueness or minimality separately using exact arithmetic. Include a decoy satisfying the equations but missing the inclusive boundary and a decoy satisfying only a subset of the observations."
+        },
+        {
+          "name": "block_invariant_composition",
+          "weight": 1.0,
+          "description": "Use a block invariant to combine exact partial results across a phase change.",
+          "instructions": "Identify a repeated operation in the original recurrence, counting rule, or rate schedule. Add a phase change with a carried state and a final partial block. Choose a compact block summary that makes the exact cumulative result practical by hand. Define index endpoints and phase entry state.",
+          "verifier_pattern": "Compare the block derivation with a direct exact calculation on short prefixes and verify the complete result. Use decoys that reset the carry or discard the last partial block."
+        }
+      ]
+    },
+    "logic": {
+      "difficulty_guidance": "Keep the trace or deduction compact and auditable. Make the correct result depend on the interaction of explicit rules. Require a unique answer or define a canonical tie-break.",
+      "operators": [
+        {
+          "name": "cross_constraint_implication",
+          "weight": 1.0,
+          "description": "Let a conclusion in one constraint family determine which rule applies in another.",
+          "instructions": "Add an implication that connects two existing relations, such as a role fixed by a position that activates a statement condition. Choose a small instance where solving each family independently yields a plausible but inconsistent assignment. State implication direction and any biconditionals explicitly.",
+          "verifier_pattern": "Enumerate the compact assignment domain, assert uniqueness under all rules, and check that dropping either coupled constraint admits a concrete wrong assignment."
+        },
+        {
+          "name": "deferred_transition_precedence",
+          "weight": 1.0,
+          "description": "Couple an immediate state transition with a pending effect resolved later.",
+          "instructions": "Preserve the original transition rules and add one delayed update whose trigger can coincide with a normal move or event. Specify the exact phases of each step and whether a rejected transition cancels, consumes, or preserves the pending effect.",
+          "verifier_pattern": "Trace each phase separately and compare the exact requested state and counters. Use decoys generated by swapping the phase order or applying the pending effect twice."
+        },
+        {
+          "name": "nonlocal_schedule_feasibility",
+          "weight": 1.0,
+          "description": "Make a locally legal scheduling choice force an infeasible later adjacency or prerequisite.",
+          "instructions": "Retain the scheduling or ordering invariants. Introduce a compact dependency between two parts of the order, such as a conditional adjacency tied to an earlier choice. Choose a witness where taking the earliest available item blocks completion. Specify how to select among complete feasible orders.",
+          "verifier_pattern": "Check the full canonical order with a bounded search over legal prefixes. Include the greedy dead end and an otherwise valid order that violates the conditional relation."
+        }
+      ]
+    },
+    "agent_ops": {
+      "difficulty_guidance": "Use small fictional operational records and an exact structured answer. State source authority, identity scope, timestamp rules, and processing order. Let genuine reconciliation across records determine the result.",
+      "operators": [
+        {
+          "name": "effective_time_precedence",
+          "weight": 1.0,
+          "description": "Resolve a policy or configuration using both event time and explicit source precedence.",
+          "instructions": "Provide compact versioned records and distinguish effective time from record order. Make an override win only within a specified scope and interval. Preserve the parent's filters and require exact affected IDs or counts, including a record on a boundary.",
+          "verifier_pattern": "Resolve scope, effective window, and precedence before applying the parent rule. Use decoys that choose the last record globally or treat an exclusive endpoint as inclusive."
+        },
+        {
+          "name": "scoped_identity_reconciliation",
+          "weight": 1.0,
+          "description": "Make deduplication and attribution interact through a scoped identity.",
+          "instructions": "Supply a small alias or identity map and an explicit rule for retries and eligible events. Include one duplicate whose raw labels differ and one reused identifier that denotes a distinct event in another scope. Specify when normalization, filtering, and deduplication occur.",
+          "verifier_pattern": "Canonicalize keys according to the stated scope and reconcile eligible records with exact totals, IDs, or indices. Test decoys from using raw labels or deduplicating across scopes."
+        },
+        {
+          "name": "policy_aware_dependency_trace",
+          "weight": 1.0,
+          "description": "Compute transitive operational impact through conditional dependency edges.",
+          "instructions": "Use a small acyclic graph or ordered chain and give the exact rule that activates each conditional link. Preserve the original status or eligibility filters. Include one entity reached through two paths and one plausible downstream record whose link is inactive under its effective state.",
+          "verifier_pattern": "Resolve edge conditions from the authoritative records, traverse active dependencies, then apply the stated output filters. Check the exact affected set and require any requested causes to obey the declared tie-break."
+        }
+      ]
+    }
+  },
+  "changelog": "Initial exp_v2 playbook with exact-output guardrails, worked-example checks, verifier bound alignment, and twelve structural operators for reasoning-model evaluation."
+}

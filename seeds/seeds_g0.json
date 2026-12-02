@@ -1,0 +1,482 @@
+[
+  {
+    "task_id": "code_01_g0",
+    "seed_id": "code_01",
+    "track": "code",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "interval_merging",
+    "capability_invariants": [
+      "Must merge overlapping and touching closed intervals into disjoint sorted intervals",
+      "Must handle unsorted inputs, contained intervals, duplicates, negative bounds, and empty input"
+    ],
+    "prompt": "Write a Python function `merge_intervals(intervals: list[list[int]]) -> list[list[int]]` that merges all overlapping or touching closed intervals `[start, end]` (where `start <= end`) and returns a new list of disjoint intervals sorted in ascending order by `start`.\n\nRules:\n- Two intervals `[a, b]` and `[c, d]` with `a <= c` overlap or touch if `c <= b`, and merge into `[a, max(b, d)]`.\n- Input intervals may be unsorted, contain duplicates, negative integers, or zero-length intervals `[x, x]`.\n- Return `[]` if `intervals` is empty.\n- Output a single self-contained Python code block defining `merge_intervals`.",
+    "response_format": "python_code",
+    "reference_solution": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    ordered = sorted((iv[0], iv[1]) for iv in intervals)\n    merged: list[list[int]] = [[ordered[0][0], ordered[0][1]]]\n    for start, end in ordered[1:]:\n        if start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged",
+    "reference_solver_code": "",
+    "verifier_code": "import random\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    ns = {}\n    try:\n        exec(candidate, ns)\n    except Exception as exc:\n        return (False, f\"execution error: {exc}\")\n    fn = ns.get(\"merge_intervals\")\n    if not callable(fn):\n        return (False, \"function merge_intervals not found\")\n\n    def ref(ivs):\n        if not ivs:\n            return []\n        s = sorted((a, b) for a, b in ivs)\n        out = [[s[0][0], s[0][1]]]\n        for a, b in s[1:]:\n            if a <= out[-1][1]:\n                out[-1][1] = max(out[-1][1], b)\n            else:\n                out.append([a, b])\n        return out\n\n    cases = [\n        [],\n        [[5, 10]],\n        [[1, 3], [5, 7], [9, 12]],\n        [[1, 3], [3, 5]],\n        [[1, 4], [2, 3]],\n        [[8, 10], [1, 3], [2, 6], [15, 18]],\n        [[-10, -5], [-6, 0], [0, 0], [2, 4]],\n        [[4, 4], [4, 4], [1, 1]],\n        [[1, 2], [2, 3], [3, 4], [4, 5]],\n        [[1, 10], [2, 5], [3, 7], [11, 12]],\n        [[10, 20], [1, 5], [5, 10], [20, 25]],\n        [[0, 0]],\n    ]\n    rng = random.Random(42)\n    rand_case = []\n    for _ in range(40):\n        a = rng.randint(-50, 50)\n        b = a + rng.randint(0, 12)\n        rand_case.append([a, b])\n    cases.append(rand_case)\n\n    for idx, inp in enumerate(cases):\n        expected = ref(inp)\n        try:\n            got = fn([list(iv) for iv in inp])\n        except Exception as exc:\n            return (False, f\"case {idx} raised {type(exc).__name__}: {exc}\")\n        if not isinstance(got, list):\n            return (False, f\"case {idx}: expected list, got {type(got).__name__}\")\n        norm = []\n        for item in got:\n            if not isinstance(item, (list, tuple)) or len(item) != 2:\n                return (False, f\"case {idx}: invalid interval element {item!r}\")\n            a, b = item\n            if type(a) is not int or type(b) is not int:\n                return (False, f\"case {idx}: interval bounds must be int\")\n            norm.append([a, b])\n        if norm != expected:\n            return (False, f\"case {idx} mismatch: expected {expected}, got {norm}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    ordered = sorted(intervals)\n    merged = [list(ordered[0])]\n    for start, end in ordered[1:]:\n        if start < merged[-1][1]:  # bug: fails on touching intervals\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged",
+      "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    ordered = sorted(intervals)\n    merged = [list(ordered[0])]\n    for start, end in ordered[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = end  # bug: overwrites instead of max()\n        else:\n            merged.append([start, end])\n    return merged",
+      "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    merged = [list(intervals[0])]  # bug: does not sort input\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged"
+    ]
+  },
+  {
+    "task_id": "code_02_g0",
+    "seed_id": "code_02",
+    "track": "code",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "balanced_brackets_parsing",
+    "capability_invariants": [
+      "Must validate nested matching pairs for multiple delimiter types using stack semantics",
+      "Must ignore non-bracket characters while rejecting mismatched, unclosed, or stray closing brackets"
+    ],
+    "prompt": "Write a Python function `is_balanced(text: str) -> bool` that checks whether all parentheses `()`, square brackets `[]`, and curly braces `{}` in `text` are properly balanced and nested.\n\nRules:\n- Ignore all characters other than `(`, `)`, `[`, `]`, `{`, `}`.\n- Every opening bracket must be closed by the matching type in proper LIFO nesting order.\n- An empty string or a string containing no brackets is considered balanced (`True`).\n- Return strictly a Python `bool` (`True` or `False`).\n- Output a single self-contained Python code block defining `is_balanced`.",
+    "response_format": "python_code",
+    "reference_solution": "def is_balanced(text: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    openers = set(pairs.values())\n    stack: list[str] = []\n    for ch in text:\n        if ch in openers:\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n    return len(stack) == 0",
+    "reference_solver_code": "",
+    "verifier_code": "def verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    ns = {}\n    try:\n        exec(candidate, ns)\n    except Exception as exc:\n        return (False, f\"execution error: {exc}\")\n    fn = ns.get(\"is_balanced\")\n    if not callable(fn):\n        return (False, \"function is_balanced not found\")\n\n    cases = [\n        (\"\", True),\n        (\"hello world 123\", True),\n        (\"()\", True),\n        (\"()[]{}\", True),\n        (\"{[()]}\", True),\n        (\"(a + [b * {c - d}])\", True),\n        (\"fn(x[0], {k: (v + 1)})\", True),\n        (\"(]\", False),\n        (\"([)]\", False),\n        (\"(((\", False),\n        (\")))\", False),\n        (\")(\", False),\n        (\"{[}\", False),\n        (\"[a + (b * c]\", False),\n        (\"(\" * 100 + \")\" * 100, True),\n        (\"(\" * 100 + \")\" * 99, False),\n        (\"({[()]})[]\", True),\n        (\"({[()]}))\", False),\n    ]\n    for idx, (inp, expected) in enumerate(cases):\n        try:\n            got = fn(inp)\n        except Exception as exc:\n            return (False, f\"case {idx} raised {type(exc).__name__}: {exc}\")\n        if type(got) is not bool:\n            return (False, f\"case {idx}: expected bool, got {type(got).__name__}\")\n        if got != expected:\n            return (False, f\"case {idx} ({inp!r}): expected {expected}, got {got}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "def is_balanced(text: str) -> bool:\n    # bug: counts brackets independently, fails on '([)]' and ')('\n    return (\n        text.count(\"(\") == text.count(\")\")\n        and text.count(\"[\") == text.count(\"]\")\n        and text.count(\"{\") == text.count(\"}\")\n    )",
+      "def is_balanced(text: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in text:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return True  # bug: forgets to check stack is empty",
+      "def is_balanced(text: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in text:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            return False  # bug: rejects non-bracket characters\n    return not stack"
+    ]
+  },
+  {
+    "task_id": "code_03_g0",
+    "seed_id": "code_03",
+    "track": "code",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "run_length_codec",
+    "capability_invariants": [
+      "Must losslessly encode consecutive repeated characters with explicit run lengths including 1",
+      "Must decode multi-digit run lengths back to the exact original case-sensitive string"
+    ],
+    "prompt": "Write two Python functions for lossless run-length encoding and decoding of ASCII letter strings:\n\n1. `rle_encode(s: str) -> str`:\n   - Replace each maximal consecutive run of character `c` of length `k` with `f\"{k}{c}\"`.\n   - Always include the count even when `k == 1` (e.g., `\"aaabbc\"` -> `\"3a2b1c\"`).\n   - Return `\"\"` if `s` is empty.\n   - Comparisons are case-sensitive (`\"aaAA\"` -> `\"2a2A\"`).\n\n2. `rle_decode(encoded: str) -> str`:\n   - Decode an RLE string produced by `rle_encode` back to the original string.\n   - Must support multi-digit counts (e.g., `\"12a1b\"` -> `\"aaaaaaaaaaaab\"`).\n   - Return `\"\"` if `encoded` is empty.\n\nOutput a single self-contained Python code block defining both `rle_encode` and `rle_decode`.",
+    "response_format": "python_code",
+    "reference_solution": "def rle_encode(s: str) -> str:\n    if not s:\n        return \"\"\n    parts: list[str] = []\n    prev = s[0]\n    count = 1\n    for ch in s[1:]:\n        if ch == prev:\n            count += 1\n        else:\n            parts.append(f\"{count}{prev}\")\n            prev = ch\n            count = 1\n    parts.append(f\"{count}{prev}\")\n    return \"\".join(parts)\n\n\ndef rle_decode(encoded: str) -> str:\n    if not encoded:\n        return \"\"\n    parts: list[str] = []\n    num_buf: list[str] = []\n    for ch in encoded:\n        if ch.isdigit():\n            num_buf.append(ch)\n        else:\n            parts.append(ch * int(\"\".join(num_buf)))\n            num_buf.clear()\n    return \"\".join(parts)",
+    "reference_solver_code": "",
+    "verifier_code": "def verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    ns = {}\n    try:\n        exec(candidate, ns)\n    except Exception as exc:\n        return (False, f\"execution error: {exc}\")\n    enc = ns.get(\"rle_encode\")\n    dec = ns.get(\"rle_decode\")\n    if not callable(enc) or not callable(dec):\n        return (False, \"both rle_encode and rle_decode must be defined\")\n\n    pairs = [\n        (\"\", \"\"),\n        (\"a\", \"1a\"),\n        (\"aaabbc\", \"3a2b1c\"),\n        (\"aaAA\", \"2a2A\"),\n        (\"abcdef\", \"1a1b1c1d1e1f\"),\n        (\"a\" * 12 + \"b\", \"12a1b\"),\n        (\"x\" * 15 + \"y\" * 2 + \"x\" * 10, \"15x2y10x\"),\n        (\"Z\" * 105 + \"a\" + \"B\" * 20, \"105Z1a20B\"),\n        (\"ababab\", \"1a1b1a1b1a1b\"),\n        (\"Mississippi\", \"1M1i2s1i2s1i2p1i\"),\n        (\"qqqqqqqqqq\", \"10q\"),\n        (\"AAbbbCCCCd\", \"2A3b4C1d\"),\n    ]\n    for idx, (raw, expected_enc) in enumerate(pairs):\n        try:\n            got_enc = enc(raw)\n        except Exception as exc:\n            return (False, f\"encode case {idx} raised {type(exc).__name__}: {exc}\")\n        if got_enc != expected_enc:\n            return (False, f\"encode case {idx}: expected {expected_enc!r}, got {got_enc!r}\")\n        try:\n            got_dec = dec(expected_enc)\n        except Exception as exc:\n            return (False, f\"decode case {idx} raised {type(exc).__name__}: {exc}\")\n        if got_dec != raw:\n            return (False, f\"decode case {idx}: expected {raw!r}, got {got_dec!r}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "def rle_encode(s: str) -> str:\n    if not s:\n        return \"\"\n    out, prev, count = [], s[0], 1\n    for ch in s[1:]:\n        if ch == prev:\n            count += 1\n        else:\n            out.append(f\"{count}{prev}\")\n            prev, count = ch, 1\n    out.append(f\"{count}{prev}\")\n    return \"\".join(out)\n\ndef rle_decode(encoded: str) -> str:\n    # bug: only supports single-digit counts\n    return \"\".join(int(encoded[i]) * encoded[i + 1] for i in range(0, len(encoded), 2))",
+      "def rle_encode(s: str) -> str:\n    if not s:\n        return \"\"\n    out, prev, count = [], s[0], 1\n    for ch in s[1:]:\n        if ch == prev:\n            count += 1\n        else:\n            out.append(f\"{count}{prev}\" if count > 1 else prev)  # bug: omits 1\n            prev, count = ch, 1\n    out.append(f\"{count}{prev}\" if count > 1 else prev)\n    return \"\".join(out)\n\ndef rle_decode(encoded: str) -> str:\n    out, buf = [], []\n    for ch in encoded:\n        if ch.isdigit():\n            buf.append(ch)\n        else:\n            out.append(ch * (int(\"\".join(buf)) if buf else 1))\n            buf.clear()\n    return \"\".join(out)",
+      "def rle_encode(s: str) -> str:\n    if not s:\n        return \"\"\n    out, prev, count = [], s[0], 1\n    for ch in s[1:]:\n        if ch == prev:\n            count += 1\n        else:\n            out.append(f\"{count}{prev}\")\n            prev, count = ch, 1\n    # bug: forgets to flush the final run\n    return \"\".join(out)\n\ndef rle_decode(encoded: str) -> str:\n    out, buf = [], []\n    for ch in encoded:\n        if ch.isdigit():\n            buf.append(ch)\n        else:\n            out.append(ch * int(\"\".join(buf)))\n            buf.clear()\n    return \"\".join(out)"
+    ]
+  },
+  {
+    "task_id": "code_04_g0",
+    "seed_id": "code_04",
+    "track": "code",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "sliding_window_substring",
+    "capability_invariants": [
+      "Must find the exact maximum length of a contiguous substring without repeating characters",
+      "Must advance the sliding-window start monotonically without shrinking past valid boundaries"
+    ],
+    "prompt": "Write a Python function `longest_unique_substring(s: str) -> int` that returns the length of the longest contiguous substring of `s` containing no repeated characters.\n\nRules:\n- Every character (including spaces, digits, and punctuation) counts, and matching is case-sensitive.\n- Return `0` if `s` is empty.\n- Return an `int`.\n- Output a single self-contained Python code block defining `longest_unique_substring`.",
+    "response_format": "python_code",
+    "reference_solution": "def longest_unique_substring(s: str) -> int:\n    last_seen: dict[str, int] = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if ch in last_seen and last_seen[ch] >= left:\n            left = last_seen[ch] + 1\n        last_seen[ch] = right\n        length = right - left + 1\n        if length > best:\n            best = length\n    return best",
+    "reference_solver_code": "",
+    "verifier_code": "import random\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    ns = {}\n    try:\n        exec(candidate, ns)\n    except Exception as exc:\n        return (False, f\"execution error: {exc}\")\n    fn = ns.get(\"longest_unique_substring\")\n    if not callable(fn):\n        return (False, \"function longest_unique_substring not found\")\n\n    def ref(s):\n        last = {}\n        left = 0\n        best = 0\n        for right, ch in enumerate(s):\n            if ch in last and last[ch] >= left:\n                left = last[ch] + 1\n            last[ch] = right\n            best = max(best, right - left + 1)\n        return best\n\n    rng = random.Random(123)\n    long_s = \"\".join(rng.choice(\"abcdefghij\") for _ in range(200))\n    cases = [\n        \"\",\n        \"a\",\n        \"aaaaa\",\n        \"abcabcbb\",\n        \"pwwkew\",\n        \"abba\",\n        \"dvdf\",\n        \"tmmzuxt\",\n        \"a b c a\",\n        \"AaBbCc\",\n        \"au\",\n        \"anviaj\",\n        \"abcdefg\",\n        long_s,\n    ]\n    for idx, inp in enumerate(cases):\n        expected = ref(inp)\n        try:\n            got = fn(inp)\n        except Exception as exc:\n            return (False, f\"case {idx} raised {type(exc).__name__}: {exc}\")\n        if type(got) is not int:\n            return (False, f\"case {idx}: expected int, got {type(got).__name__}\")\n        if got != expected:\n            return (False, f\"case {idx} ({inp[:20]!r}): expected {expected}, got {got}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "def longest_unique_substring(s: str) -> int:\n    last_seen = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if ch in last_seen:\n            left = last_seen[ch] + 1  # bug: left can move backwards on 'abba'\n        last_seen[ch] = right\n        best = max(best, right - left + 1)\n    return best",
+      "def longest_unique_substring(s: str) -> int:\n    seen = set()\n    best = 0\n    for ch in s:\n        if ch in seen:\n            seen = {ch}  # bug: resets entire window, fails on 'dvdf'\n        else:\n            seen.add(ch)\n        best = max(best, len(seen))\n    return best",
+      "def longest_unique_substring(s: str) -> int:\n    last_seen = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if ch in last_seen and last_seen[ch] >= left:\n            left = last_seen[ch] + 1\n        last_seen[ch] = right\n        best = max(best, right - left)  # bug: off-by-one\n    return best"
+    ]
+  },
+  {
+    "task_id": "code_05_g0",
+    "seed_id": "code_05",
+    "track": "code",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "frequency_top_k_ranking",
+    "capability_invariants": [
+      "Must aggregate case-sensitive word frequencies and select top-k items by descending count",
+      "Must break equal-frequency ties in ascending lexicographical order and handle edge k values"
+    ],
+    "prompt": "Write a Python function `top_k_words(words: list[str], k: int) -> list[str]` that returns the `k` most frequent words from `words`.\n\nRules:\n- Words are case-sensitive (`\"Apple\"` and `\"apple\"` are distinct).\n- Order the returned list by descending frequency; break ties in ascending lexicographical (alphabetical) order.\n- If `k <= 0` or `words` is empty, return `[]`.\n- If `k` is greater than the number of distinct words, return all distinct words in the specified order.\n- Output a single self-contained Python code block defining `top_k_words`.",
+    "response_format": "python_code",
+    "reference_solution": "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[str]:\n    if k <= 0 or not words:\n        return []\n    counts = Counter(words)\n    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    return [word for word, _ in ranked[:k]]",
+    "reference_solver_code": "",
+    "verifier_code": "from collections import Counter\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    ns = {}\n    try:\n        exec(candidate, ns)\n    except Exception as exc:\n        return (False, f\"execution error: {exc}\")\n    fn = ns.get(\"top_k_words\")\n    if not callable(fn):\n        return (False, \"function top_k_words not found\")\n\n    def ref(words, k):\n        if k <= 0 or not words:\n            return []\n        c = Counter(words)\n        return [w for w, _ in sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[:k]]\n\n    cases = [\n        ([], 3),\n        ([\"a\", \"b\", \"c\"], 0),\n        ([\"a\", \"b\", \"c\"], -2),\n        ([\"zebra\", \"apple\", \"mango\"], 2),\n        ([\"i\", \"love\", \"code\", \"i\", \"love\", \"python\"], 2),\n        ([\"the\", \"day\", \"is\", \"sunny\", \"the\", \"the\", \"the\", \"sunny\", \"is\", \"is\"], 4),\n        ([\"only\"], 5),\n        ([\"Apple\", \"apple\", \"Apple\", \"banana\", \"banana\"], 3),\n        ([\"b\", \"a\", \"b\", \"a\", \"c\", \"c\", \"d\"], 3),\n        ([\"z\", \"y\", \"x\", \"w\"], 10),\n        ([\"k\", \"k\", \"k\"], 1),\n        ([\"beta\", \"alpha\", \"gamma\", \"alpha\", \"beta\", \"delta\", \"delta\", \"delta\"], 3),\n    ]\n    for idx, (words, k) in enumerate(cases):\n        expected = ref(words, k)\n        try:\n            got = fn(list(words), k)\n        except Exception as exc:\n            return (False, f\"case {idx} raised {type(exc).__name__}: {exc}\")\n        if not isinstance(got, list) or not all(isinstance(x, str) for x in got):\n            return (False, f\"case {idx}: expected list[str], got {got!r}\")\n        if got != expected:\n            return (False, f\"case {idx}: expected {expected}, got {got}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[str]:\n    if k <= 0 or not words:\n        return []\n    # bug: most_common preserves insertion order on ties, not alphabetical\n    return [w for w, _ in Counter(words).most_common(k)]",
+      "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[str]:\n    if k <= 0 or not words:\n        return []\n    counts = Counter(words)\n    # bug: sorts ties in reverse alphabetical order\n    ranked = sorted(counts.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)\n    return [w for w, _ in ranked[:k]]",
+      "from collections import Counter\n\ndef top_k_words(words: list[str], k: int) -> list[str]:\n    counts = Counter(words)\n    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\n    # bug: fails on negative k because slice [:k] returns elements instead of []\n    return [w for w, _ in ranked[:k]]"
+    ]
+  },
+  {
+    "task_id": "math_01_g0",
+    "seed_id": "math_01",
+    "track": "math",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "combinatorics_inclusion_exclusion",
+    "capability_invariants": [
+      "Must count discrete subsets satisfying simultaneous minimum-quota and mutual-exclusion constraints",
+      "Must avoid overcounting or undercounting overlapping committee compositions"
+    ],
+    "prompt": "From a group of 6 engineers and 5 designers, a committee of 4 people is to be formed containing at least 2 engineers and at least 1 designer. However, one specific engineer (Alice) and one specific designer (Bob) refuse to serve on the committee together.\n\nHow many distinct valid committees can be formed?\n\nPut ONLY the final exact integer inside `<answer>...</answer>` tags (e.g., `<answer>42</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "220",
+    "reference_solver_code": "import itertools\n\nengineers = [\"Alice\", \"E2\", \"E3\", \"E4\", \"E5\", \"E6\"]\ndesigners = [\"Bob\", \"D2\", \"D3\", \"D4\", \"D5\"]\neng_set = set(engineers)\ndes_set = set(designers)\npeople = engineers + designers\n\nvalid = 0\nfor comm in itertools.combinations(people, 4):\n    s = set(comm)\n    n_eng = len(s & eng_set)\n    n_des = len(s & des_set)\n    if n_eng >= 2 and n_des >= 1 and not (\"Alice\" in s and \"Bob\" in s):\n        valid += 1\nprint(valid)",
+    "verifier_code": "import re\nfrom fractions import Fraction\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str):\n        return (False, \"candidate must be string\")\n    s = candidate.strip()\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1].strip()\n    if not s:\n        return (False, \"empty candidate\")\n    if not re.fullmatch(r\"[+-]?\\d+(?:/[+-]?\\d+)?\", s):\n        return (False, f\"invalid numeric/fraction format: {s!r}\")\n    try:\n        val = Fraction(s)\n    except (ValueError, ZeroDivisionError) as exc:\n        return (False, f\"parse error: {exc}\")\n    expected = Fraction(220, 1)\n    if val == expected:\n        return (True, \"ok\")\n    return (False, f\"expected {expected}, got {val}\")",
+    "decoy_wrong_answers": [
+      "250",
+      "190",
+      "210"
+    ]
+  },
+  {
+    "task_id": "math_02_g0",
+    "seed_id": "math_02",
+    "track": "math",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "modular_congruence_solving",
+    "capability_invariants": [
+      "Must solve simultaneous linear congruences across coprime moduli",
+      "Must apply lower-bound filtering to find the exact minimal valid integer"
+    ],
+    "prompt": "Find the smallest integer `n > 100` that simultaneously satisfies all three modular congruences:\n- `n ≡ 3 (mod 5)`\n- `n ≡ 2 (mod 7)`\n- `n ≡ 4 (mod 9)`\n\nPut ONLY the final exact integer inside `<answer>...</answer>` tags (e.g., `<answer>42</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "373",
+    "reference_solver_code": "n = 101\nwhile not (n % 5 == 3 and n % 7 == 2 and n % 9 == 4):\n    n += 1\nprint(n)",
+    "verifier_code": "import re\nfrom fractions import Fraction\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str):\n        return (False, \"candidate must be string\")\n    s = candidate.strip()\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1].strip()\n    if not s:\n        return (False, \"empty candidate\")\n    if not re.fullmatch(r\"[+-]?\\d+(?:/[+-]?\\d+)?\", s):\n        return (False, f\"invalid numeric/fraction format: {s!r}\")\n    try:\n        val = Fraction(s)\n    except (ValueError, ZeroDivisionError) as exc:\n        return (False, f\"parse error: {exc}\")\n    expected = Fraction(373, 1)\n    if val == expected:\n        return (True, \"ok\")\n    return (False, f\"expected {expected}, got {val}\")",
+    "decoy_wrong_answers": [
+      "58",
+      "688",
+      "315"
+    ]
+  },
+  {
+    "task_id": "math_03_g0",
+    "seed_id": "math_03",
+    "track": "math",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "exact_conditional_probability",
+    "capability_invariants": [
+      "Must compute exact discrete probability under sampling without replacement",
+      "Must output the exact reduced rational probability without floating-point approximation"
+    ],
+    "prompt": "An urn contains 5 red balls, 4 blue balls, and 3 green balls (12 balls total). Three balls are drawn uniformly at random without replacement.\n\nWhat is the exact probability that the three drawn balls are all of different colors (one red, one blue, and one green)?\n\nPut ONLY the final exact reduced fraction `p/q` inside `<answer>...</answer>` tags (e.g., `<answer>3/7</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "3/11",
+    "reference_solver_code": "import itertools\nfrom fractions import Fraction\n\nballs = [\"R\"] * 5 + [\"B\"] * 4 + [\"G\"] * 3\ntotal = 0\nfavorable = 0\nfor draw in itertools.combinations(balls, 3):\n    total += 1\n    if len(set(draw)) == 3:\n        favorable += 1\nprob = Fraction(favorable, total)\nprint(f\"{prob.numerator}/{prob.denominator}\")",
+    "verifier_code": "import re\nfrom fractions import Fraction\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str):\n        return (False, \"candidate must be string\")\n    s = candidate.strip()\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1].strip()\n    if not s:\n        return (False, \"empty candidate\")\n    if not re.fullmatch(r\"[+-]?\\d+(?:/[+-]?\\d+)?\", s):\n        return (False, f\"invalid numeric/fraction format: {s!r}\")\n    try:\n        val = Fraction(s)\n    except (ValueError, ZeroDivisionError) as exc:\n        return (False, f\"parse error: {exc}\")\n    expected = Fraction(3, 11)\n    if val == expected:\n        return (True, \"ok\")\n    return (False, f\"expected {expected}, got {val}\")",
+    "decoy_wrong_answers": [
+      "1/22",
+      "5/24",
+      "3/10"
+    ]
+  },
+  {
+    "task_id": "math_04_g0",
+    "seed_id": "math_04",
+    "track": "math",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "recurrence_sequence_summation",
+    "capability_invariants": [
+      "Must accurately iterate a non-homogeneous linear recurrence from initial conditions",
+      "Must compute the exact cumulative partial sum over the full specified index range"
+    ],
+    "prompt": "A sequence `a_1, a_2, a_3, ...` is defined by:\n- `a_1 = 2`\n- `a_2 = 5`\n- `a_n = 2 * a_{n-1} - a_{n-2} + 3` for all `n >= 3`.\n\nCompute the exact sum `S = a_1 + a_2 + ... + a_10`.\n\nPut ONLY the final exact integer inside `<answer>...</answer>` tags (e.g., `<answer>42</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "515",
+    "reference_solver_code": "a = [2, 5]\nfor _ in range(3, 11):\n    a.append(2 * a[-1] - a[-2] + 3)\nprint(sum(a))",
+    "verifier_code": "import re\nfrom fractions import Fraction\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str):\n        return (False, \"candidate must be string\")\n    s = candidate.strip()\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1].strip()\n    if not s:\n        return (False, \"empty candidate\")\n    if not re.fullmatch(r\"[+-]?\\d+(?:/[+-]?\\d+)?\", s):\n        return (False, f\"invalid numeric/fraction format: {s!r}\")\n    try:\n        val = Fraction(s)\n    except (ValueError, ZeroDivisionError) as exc:\n        return (False, f\"parse error: {exc}\")\n    expected = Fraction(515, 1)\n    if val == expected:\n        return (True, \"ok\")\n    return (False, f\"expected {expected}, got {val}\")",
+    "decoy_wrong_answers": [
+      "137",
+      "378",
+      "512"
+    ]
+  },
+  {
+    "task_id": "math_05_g0",
+    "seed_id": "math_05",
+    "track": "math",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "algebraic_rate_word_problem",
+    "capability_invariants": [
+      "Must translate multi-phase additive and subtractive work rates into exact linear equations",
+      "Must convert total elapsed fractional hours accurately into exact integer minutes"
+    ],
+    "prompt": "Pump A alone can fill a water tank in 6 hours, Pump B alone can fill the same tank in 8 hours, and Drain C alone can empty the full tank in 12 hours.\n\nStarting from an empty tank, Pump A runs alone for 2 hours. Then Pump B and Drain C are both opened while Pump A continues running, and all three stay open until the tank is completely full.\n\nHow many total minutes from the very start does it take to fill the tank?\n\nPut ONLY the final exact integer number of minutes inside `<answer>...</answer>` tags (e.g., `<answer>180</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "312",
+    "reference_solver_code": "from fractions import Fraction\n\nrate_a = Fraction(1, 6)\nrate_b = Fraction(1, 8)\nrate_c = Fraction(-1, 12)\n\nphase1_hours = Fraction(2, 1)\nfilled_phase1 = rate_a * phase1_hours\nremaining = Fraction(1, 1) - filled_phase1\ncombined_rate = rate_a + rate_b + rate_c\nphase2_hours = remaining / combined_rate\ntotal_minutes = (phase1_hours + phase2_hours) * 60\nassert total_minutes.denominator == 1\nprint(total_minutes.numerator)",
+    "verifier_code": "import re\nfrom fractions import Fraction\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str):\n        return (False, \"candidate must be string\")\n    s = candidate.strip()\n    if len(s) >= 2 and s[0] == '\"' and s[-1] == '\"':\n        s = s[1:-1].strip()\n    if not s:\n        return (False, \"empty candidate\")\n    if not re.fullmatch(r\"[+-]?\\d+(?:/[+-]?\\d+)?\", s):\n        return (False, f\"invalid numeric/fraction format: {s!r}\")\n    try:\n        val = Fraction(s)\n    except (ValueError, ZeroDivisionError) as exc:\n        return (False, f\"parse error: {exc}\")\n    expected = Fraction(312, 1)\n    if val == expected:\n        return (True, \"ok\")\n    return (False, f\"expected {expected}, got {val}\")",
+    "decoy_wrong_answers": [
+      "192",
+      "320",
+      "288"
+    ]
+  },
+  {
+    "task_id": "logic_01_g0",
+    "seed_id": "logic_01",
+    "track": "logic",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "csp_assignment_deduction",
+    "capability_invariants": [
+      "Must satisfy bijection constraints across named entities, positions, and attributes",
+      "Must deduce the unique consistent assignment from relational and exclusion clues"
+    ],
+    "prompt": "Four friends — Alice, Bob, Carol, and Dave — sit in a row of four numbered seats: `1`, `2`, `3`, and `4` (from left to right). Each friend occupies a distinct seat and wears a shirt of a distinct color from `{Red, Blue, Green, Yellow}`.\n\nClues:\n1. Alice sits in seat 4 and wears Red.\n2. Bob sits immediately to the left of the person wearing Green (`seat(Bob) + 1 == seat(Green)`).\n3. Dave wears Green.\n4. The person wearing Blue sits immediately to the left of Alice (`seat(Blue) + 1 == seat(Alice)`).\n5. Carol does not wear Yellow.\n\nDetermine the unique seat number (`1` to `4`) of each friend. Output ONLY a valid JSON object mapping each friend's name to their integer seat number inside `<answer>...</answer>` tags (e.g., `<answer>{\"Alice\": 1, \"Bob\": 2, \"Carol\": 3, \"Dave\": 4}</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "{\"Alice\": 4, \"Bob\": 1, \"Carol\": 3, \"Dave\": 2}",
+    "reference_solver_code": "import itertools\nimport json\n\npeople = [\"Alice\", \"Bob\", \"Carol\", \"Dave\"]\ncolors = [\"Red\", \"Blue\", \"Green\", \"Yellow\"]\nseats = [1, 2, 3, 4]\n\nsolutions = []\nfor seat_perm in itertools.permutations(seats):\n    seat_of = dict(zip(people, seat_perm))\n    if seat_of[\"Alice\"] != 4:\n        continue\n    for color_perm in itertools.permutations(colors):\n        color_of = dict(zip(people, color_perm))\n        if color_of[\"Alice\"] != \"Red\":\n            continue\n        if color_of[\"Dave\"] != \"Green\":\n            continue\n        if color_of[\"Carol\"] == \"Yellow\":\n            continue\n        green_person = next(p for p, c in color_of.items() if c == \"Green\")\n        blue_person = next(p for p, c in color_of.items() if c == \"Blue\")\n        if seat_of[\"Bob\"] + 1 != seat_of[green_person]:\n            continue\n        if seat_of[blue_person] + 1 != seat_of[\"Alice\"]:\n            continue\n        solutions.append(seat_of)\n\nassert len(solutions) == 1\nprint(json.dumps(solutions[0], sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    expected_keys = {\"Alice\", \"Bob\", \"Carol\", \"Dave\"}\n    if not isinstance(ans, dict) or set(ans.keys()) != expected_keys:\n        return (False, \"must be JSON object with keys Alice, Bob, Carol, Dave\")\n    for k, v in ans.items():\n        if type(v) is not int:\n            return (False, f\"seat for {k} must be int\")\n    if set(ans.values()) != {1, 2, 3, 4}:\n        return (False, \"seats must be a bijection of {1, 2, 3, 4}\")\n    if ans[\"Alice\"] != 4:\n        return (False, \"violates clue 1: Alice must be in seat 4\")\n    if ans[\"Bob\"] + 1 != ans[\"Dave\"]:\n        return (False, \"violates clues 2 & 3: Bob must sit immediately left of Dave\")\n    if ans[\"Carol\"] + 1 != ans[\"Alice\"]:\n        return (False, \"violates clues 4 & 5: Carol (Blue) must sit immediately left of Alice\")\n    expected = {\"Alice\": 4, \"Bob\": 1, \"Carol\": 3, \"Dave\": 2}\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"Alice\": 4, \"Bob\": 2, \"Carol\": 1, \"Dave\": 3}",
+      "{\"Alice\": 4, \"Bob\": 3, \"Carol\": 1, \"Dave\": 2}",
+      "{\"Alice\": 1, \"Bob\": 2, \"Carol\": 3, \"Dave\": 4}"
+    ]
+  },
+  {
+    "task_id": "logic_02_g0",
+    "seed_id": "logic_02",
+    "track": "logic",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "finite_state_machine_tracing",
+    "capability_invariants": [
+      "Must track exact state transitions sequentially across an input symbol stream",
+      "Must count overlapping transition-triggered events accurately without dropping transitions"
+    ],
+    "prompt": "A deterministic finite-state machine has 4 states (`S0`, `S1`, `S2`, `S3`) and processes binary symbols (`0` or `1`) one at a time from left to right. It starts in state `S0` with `alerts = 0`.\n\nTransition rules:\n- From `S0`: on `0` -> `S0`; on `1` -> `S1`\n- From `S1`: on `0` -> `S2`; on `1` -> `S1`\n- From `S2`: on `0` -> `S0`; on `1` -> `S3` (and increment `alerts` by 1)\n- From `S3`: on `0` -> `S2`; on `1` -> `S1`\n\nTrace the input string `\"1011010100\"`.\n\nOutput ONLY a valid JSON object `{\"alerts\": <int>, \"final_state\": \"<S0|S1|S2|S3>\"}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"alerts\": 3, \"final_state\": \"S0\"}",
+    "reference_solver_code": "import json\n\ntransitions = {\n    (\"S0\", \"0\"): (\"S0\", 0),\n    (\"S0\", \"1\"): (\"S1\", 0),\n    (\"S1\", \"0\"): (\"S2\", 0),\n    (\"S1\", \"1\"): (\"S1\", 0),\n    (\"S2\", \"0\"): (\"S0\", 0),\n    (\"S2\", \"1\"): (\"S3\", 1),\n    (\"S3\", \"0\"): (\"S2\", 0),\n    (\"S3\", \"1\"): (\"S1\", 0),\n}\nstate = \"S0\"\nalerts = 0\nfor sym in \"1011010100\":\n    state, inc = transitions[(state, sym)]\n    alerts += inc\nprint(json.dumps({\"alerts\": alerts, \"final_state\": state}, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    if not isinstance(ans, dict) or set(ans.keys()) != {\"alerts\", \"final_state\"}:\n        return (False, \"must be JSON object with keys alerts and final_state\")\n    if type(ans[\"alerts\"]) is not int:\n        return (False, \"alerts must be int\")\n    if not isinstance(ans[\"final_state\"], str) or ans[\"final_state\"] not in {\"S0\", \"S1\", \"S2\", \"S3\"}:\n        return (False, \"final_state must be one of S0, S1, S2, S3\")\n    transitions = {\n        (\"S0\", \"0\"): (\"S0\", 0), (\"S0\", \"1\"): (\"S1\", 0),\n        (\"S1\", \"0\"): (\"S2\", 0), (\"S1\", \"1\"): (\"S1\", 0),\n        (\"S2\", \"0\"): (\"S0\", 0), (\"S2\", \"1\"): (\"S3\", 1),\n        (\"S3\", \"0\"): (\"S2\", 0), (\"S3\", \"1\"): (\"S1\", 0),\n    }\n    st, al = \"S0\", 0\n    for sym in \"1011010100\":\n        st, inc = transitions[(st, sym)]\n        al += inc\n    expected = {\"alerts\": al, \"final_state\": st}\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"alerts\": 2, \"final_state\": \"S0\"}",
+      "{\"alerts\": 3, \"final_state\": \"S2\"}",
+      "{\"alerts\": 2, \"final_state\": \"S2\"}"
+    ]
+  },
+  {
+    "task_id": "logic_03_g0",
+    "seed_id": "logic_03",
+    "track": "logic",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "spatial_grid_state_simulation",
+    "capability_invariants": [
+      "Must track 2D grid coordinates and compass orientation through sequential turn and move commands",
+      "Must enforce boundary and obstacle collision rules without corrupting orientation"
+    ],
+    "prompt": "A robot navigates a 5x5 grid with integer coordinates `(x, y)` where `0 <= x <= 4` (East increases `x`) and `0 <= y <= 4` (North increases `y`). Obstacles occupy cells `(1, 2)`, `(2, 2)`, and `(3, 1)`.\n\nThe robot starts at `(0, 0)` facing `\"N\"`. Commands are executed sequentially:\n- `L`: turn 90 degrees left (counter-clockwise) in place (`N -> W -> S -> E -> N`).\n- `R`: turn 90 degrees right (clockwise) in place (`N -> E -> S -> W -> N`).\n- `F`: attempt to move 1 cell forward in the current facing direction; if the target cell is outside the 5x5 grid or contains an obstacle, the robot stays in its current cell and keeps its facing direction.\n\nExecute the command string `\"FFRFRFLFFRFLFFFLF\"`.\n\nOutput ONLY a valid JSON object `{\"facing\": \"<N|E|S|W>\", \"x\": <int>, \"y\": <int>}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"facing\": \"N\", \"x\": 4, \"y\": 1}",
+    "reference_solver_code": "import json\n\ndirs = [\"N\", \"E\", \"S\", \"W\"]\ndeltas = {\"N\": (0, 1), \"E\": (1, 0), \"S\": (0, -1), \"W\": (-1, 0)}\nobstacles = {(1, 2), (2, 2), (3, 1)}\n\nx, y, d_idx = 0, 0, 0\nfor cmd in \"FFRFRFLFFRFLFFFLF\":\n    if cmd == \"L\":\n        d_idx = (d_idx - 1) % 4\n    elif cmd == \"R\":\n        d_idx = (d_idx + 1) % 4\n    elif cmd == \"F\":\n        dx, dy = deltas[dirs[d_idx]]\n        nx, ny = x + dx, y + dy\n        if 0 <= nx <= 4 and 0 <= ny <= 4 and (nx, ny) not in obstacles:\n            x, y = nx, ny\nprint(json.dumps({\"facing\": dirs[d_idx], \"x\": x, \"y\": y}, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    if not isinstance(ans, dict) or set(ans.keys()) != {\"x\", \"y\", \"facing\"}:\n        return (False, \"must be JSON object with keys x, y, facing\")\n    if type(ans[\"x\"]) is not int or type(ans[\"y\"]) is not int:\n        return (False, \"x and y must be ints\")\n    if ans[\"facing\"] not in {\"N\", \"E\", \"S\", \"W\"}:\n        return (False, \"facing must be one of N, E, S, W\")\n    dirs = [\"N\", \"E\", \"S\", \"W\"]\n    deltas = {\"N\": (0, 1), \"E\": (1, 0), \"S\": (0, -1), \"W\": (-1, 0)}\n    obstacles = {(1, 2), (2, 2), (3, 1)}\n    x, y, d_idx = 0, 0, 0\n    for cmd in \"FFRFRFLFFRFLFFFLF\":\n        if cmd == \"L\":\n            d_idx = (d_idx - 1) % 4\n        elif cmd == \"R\":\n            d_idx = (d_idx + 1) % 4\n        elif cmd == \"F\":\n            dx, dy = deltas[dirs[d_idx]]\n            nx, ny = x + dx, y + dy\n            if 0 <= nx <= 4 and 0 <= ny <= 4 and (nx, ny) not in obstacles:\n                x, y = nx, ny\n    expected = {\"x\": x, \"y\": y, \"facing\": dirs[d_idx]}\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"facing\": \"N\", \"x\": 4, \"y\": 2}",
+      "{\"facing\": \"N\", \"x\": 5, \"y\": 1}",
+      "{\"facing\": \"E\", \"x\": 4, \"y\": 0}"
+    ]
+  },
+  {
+    "task_id": "logic_04_g0",
+    "seed_id": "logic_04",
+    "track": "logic",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "precedence_constraint_scheduling",
+    "capability_invariants": [
+      "Must construct a total task order satisfying all directed prerequisite constraints",
+      "Must enforce strict immediate-adjacency constraints to identify the unique valid schedule"
+    ],
+    "prompt": "Five software tasks — `A`, `B`, `C`, `D`, and `E` — must be executed one at a time in a sequence of length 5 (each task runs exactly once). All of the following constraints must hold:\n1. `C` must run before `A` and before `E`.\n2. `E` must run before `B`.\n3. `A` must run immediately after `B` (no tasks between `B` and `A`).\n4. `D` must run before `C`.\n\nFind the unique valid execution order. Output ONLY a valid JSON list of the 5 task names in execution order inside `<answer>...</answer>` tags (e.g., `<answer>[\"A\", \"B\", \"C\", \"D\", \"E\"]</answer>`).",
+    "response_format": "json_answer",
+    "reference_solution": "[\"D\", \"C\", \"E\", \"B\", \"A\"]",
+    "reference_solver_code": "import itertools\nimport json\n\ntasks = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nsolutions = []\nfor perm in itertools.permutations(tasks):\n    pos = {t: i for i, t in enumerate(perm)}\n    if (\n        pos[\"C\"] < pos[\"A\"]\n        and pos[\"C\"] < pos[\"E\"]\n        and pos[\"E\"] < pos[\"B\"]\n        and pos[\"A\"] == pos[\"B\"] + 1\n        and pos[\"D\"] < pos[\"C\"]\n    ):\n        solutions.append(list(perm))\nassert len(solutions) == 1\nprint(json.dumps(solutions[0]))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    if not isinstance(ans, list) or len(ans) != 5 or not all(isinstance(x, str) for x in ans):\n        return (False, \"must be a JSON list of 5 strings\")\n    if set(ans) != {\"A\", \"B\", \"C\", \"D\", \"E\"}:\n        return (False, \"must be a permutation of A, B, C, D, E\")\n    pos = {t: i for i, t in enumerate(ans)}\n    if not (pos[\"C\"] < pos[\"A\"] and pos[\"C\"] < pos[\"E\"]):\n        return (False, \"violates constraint 1\")\n    if not (pos[\"E\"] < pos[\"B\"]):\n        return (False, \"violates constraint 2\")\n    if pos[\"A\"] != pos[\"B\"] + 1:\n        return (False, \"violates constraint 3: A must run immediately after B\")\n    if not (pos[\"D\"] < pos[\"C\"]):\n        return (False, \"violates constraint 4\")\n    expected = [\"D\", \"C\", \"E\", \"B\", \"A\"]\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "[\"D\", \"C\", \"A\", \"E\", \"B\"]",
+      "[\"C\", \"D\", \"E\", \"B\", \"A\"]",
+      "[\"D\", \"C\", \"E\", \"A\", \"B\"]"
+    ]
+  },
+  {
+    "task_id": "logic_05_g0",
+    "seed_id": "logic_05",
+    "track": "logic",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "propositional_truth_table_deduction",
+    "capability_invariants": [
+      "Must enforce biconditional consistency between each speaker's role and statement truth value",
+      "Must deduce the unique satisfying truth assignment across all speakers"
+    ],
+    "prompt": "On an island, every resident is either a `\"Knight\"` (who always tells the truth) or a `\"Knave\"` (who always lies). You meet three residents — Aria, Ben, and Cora — who make the following statements:\n- Aria says: \"Ben is a Knave.\"\n- Ben says: \"Aria and Cora are of the same type (both Knights or both Knaves).\"\n- Cora says: \"Aria is a Knave.\"\n\nDetermine the unique type of each resident. Output ONLY a valid JSON object mapping each name (`\"Aria\"`, `\"Ben\"`, `\"Cora\"`) to `\"Knight\"` or `\"Knave\"` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"Aria\": \"Knight\", \"Ben\": \"Knave\", \"Cora\": \"Knave\"}",
+    "reference_solver_code": "import itertools\nimport json\n\nnames = [\"Aria\", \"Ben\", \"Cora\"]\nsolutions = []\nfor a, b, c in itertools.product([True, False], repeat=3):\n    s_aria = not b\n    s_ben = (a == c)\n    s_cora = not a\n    if (a == s_aria) and (b == s_ben) and (c == s_cora):\n        solutions.append({\n            \"Aria\": \"Knight\" if a else \"Knave\",\n            \"Ben\": \"Knight\" if b else \"Knave\",\n            \"Cora\": \"Knight\" if c else \"Knave\",\n        })\nassert len(solutions) == 1\nprint(json.dumps(solutions[0], sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    if not isinstance(ans, dict) or set(ans.keys()) != {\"Aria\", \"Ben\", \"Cora\"}:\n        return (False, \"must be JSON object with keys Aria, Ben, Cora\")\n    for k, v in ans.items():\n        if v not in {\"Knight\", \"Knave\"}:\n            return (False, f\"invalid role for {k}: {v!r}\")\n    a = ans[\"Aria\"] == \"Knight\"\n    b = ans[\"Ben\"] == \"Knight\"\n    c = ans[\"Cora\"] == \"Knight\"\n    if a != (not b):\n        return (False, \"inconsistent with Aria's statement\")\n    if b != (a == c):\n        return (False, \"inconsistent with Ben's statement\")\n    if c != (not a):\n        return (False, \"inconsistent with Cora's statement\")\n    expected = {\"Aria\": \"Knight\", \"Ben\": \"Knave\", \"Cora\": \"Knave\"}\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"Aria\": \"Knave\", \"Ben\": \"Knight\", \"Cora\": \"Knight\"}",
+      "{\"Aria\": \"Knave\", \"Ben\": \"Knight\", \"Cora\": \"Knave\"}",
+      "{\"Aria\": \"Knight\", \"Ben\": \"Knave\", \"Cora\": \"Knight\"}"
+    ]
+  },
+  {
+    "task_id": "agent_ops_01_g0",
+    "seed_id": "agent_ops_01",
+    "track": "agent_ops",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "structured_log_error_aggregation",
+    "capability_invariants": [
+      "Must filter HTTP access log entries strictly to 5xx server errors while excluding 2xx and 4xx codes",
+      "Must aggregate per-endpoint error counts and identify the highest-error endpoint accurately"
+    ],
+    "prompt": "Analyze the following HTTP server access log. Each line has format `<timestamp> <method> <endpoint> <status_code> <latency>`.\n\n```text\n2026-05-01T10:00:01Z GET /api/login 200 45ms\n2026-05-01T10:00:02Z POST /api/checkout 502 310ms\n2026-05-01T10:00:03Z GET /api/search 404 22ms\n2026-05-01T10:00:04Z POST /api/login 401 18ms\n2026-05-01T10:00:05Z POST /api/checkout 500 505ms\n2026-05-01T10:00:06Z GET /api/profile 503 120ms\n2026-05-01T10:00:07Z GET /api/search 404 19ms\n2026-05-01T10:00:08Z POST /api/checkout 200 95ms\n2026-05-01T10:00:09Z GET /api/search 400 15ms\n2026-05-01T10:00:10Z POST /api/checkout 503 410ms\n2026-05-01T10:00:11Z GET /api/profile 500 205ms\n2026-05-01T10:00:12Z GET /api/search 404 21ms\n```\n\nCount ONLY HTTP 5xx server errors (`500 <= status_code <= 599`; do NOT count 4xx client errors).\nDetermine:\n- `top_endpoint`: the endpoint with the highest number of 5xx errors.\n- `server_error_count`: the number of 5xx errors for `top_endpoint`.\n- `total_5xx`: the total number of 5xx errors across all endpoints.\n\nOutput ONLY a valid JSON object `{\"server_error_count\": <int>, \"top_endpoint\": \"<path>\", \"total_5xx\": <int>}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"server_error_count\": 3, \"top_endpoint\": \"/api/checkout\", \"total_5xx\": 5}",
+    "reference_solver_code": "import json\nfrom collections import Counter\n\nLOG = '2026-05-01T10:00:01Z GET /api/login 200 45ms\\n2026-05-01T10:00:02Z POST /api/checkout 502 310ms\\n2026-05-01T10:00:03Z GET /api/search 404 22ms\\n2026-05-01T10:00:04Z POST /api/login 401 18ms\\n2026-05-01T10:00:05Z POST /api/checkout 500 505ms\\n2026-05-01T10:00:06Z GET /api/profile 503 120ms\\n2026-05-01T10:00:07Z GET /api/search 404 19ms\\n2026-05-01T10:00:08Z POST /api/checkout 200 95ms\\n2026-05-01T10:00:09Z GET /api/search 400 15ms\\n2026-05-01T10:00:10Z POST /api/checkout 503 410ms\\n2026-05-01T10:00:11Z GET /api/profile 500 205ms\\n2026-05-01T10:00:12Z GET /api/search 404 21ms'\ncounts = Counter()\ntotal_5xx = 0\nfor line in LOG.splitlines():\n    _, _, endpoint, status_s, _ = line.split()\n    status = int(status_s)\n    if 500 <= status <= 599:\n        counts[endpoint] += 1\n        total_5xx += 1\ntop_endpoint, top_count = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]\nprint(json.dumps({\"server_error_count\": top_count, \"top_endpoint\": top_endpoint, \"total_5xx\": total_5xx}, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    expected = {\"server_error_count\": 3, \"top_endpoint\": \"/api/checkout\", \"total_5xx\": 5}\n    if not isinstance(ans, dict) or set(ans.keys()) != set(expected.keys()):\n        return (False, \"missing or unexpected JSON keys\")\n    if type(ans[\"server_error_count\"]) is not int or type(ans[\"total_5xx\"]) is not int:\n        return (False, \"counts must be int\")\n    if not isinstance(ans[\"top_endpoint\"], str):\n        return (False, \"top_endpoint must be str\")\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"server_error_count\": 4, \"top_endpoint\": \"/api/search\", \"total_5xx\": 10}",
+      "{\"server_error_count\": 1, \"top_endpoint\": \"/api/checkout\", \"total_5xx\": 2}",
+      "{\"server_error_count\": 2, \"top_endpoint\": \"/api/profile\", \"total_5xx\": 5}"
+    ]
+  },
+  {
+    "task_id": "agent_ops_02_g0",
+    "seed_id": "agent_ops_02",
+    "track": "agent_ops",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "config_policy_reconciliation",
+    "capability_invariants": [
+      "Must scope policy evaluation strictly to production services while excluding non-production environments",
+      "Must count individual rule violations across all policy predicates and sort non-compliant service names"
+    ],
+    "prompt": "Audit the following service configuration list against production compliance policy.\n\n```json\n[\n  {\n    \"name\": \"auth-svc\",\n    \"env\": \"prod\",\n    \"tls_enabled\": true,\n    \"max_retries\": 3,\n    \"timeout_sec\": 15\n  },\n  {\n    \"name\": \"billing-svc\",\n    \"env\": \"prod\",\n    \"tls_enabled\": false,\n    \"max_retries\": 8,\n    \"timeout_sec\": 20\n  },\n  {\n    \"name\": \"search-svc\",\n    \"env\": \"staging\",\n    \"tls_enabled\": false,\n    \"max_retries\": 10,\n    \"timeout_sec\": 60\n  },\n  {\n    \"name\": \"media-svc\",\n    \"env\": \"prod\",\n    \"tls_enabled\": true,\n    \"max_retries\": 0,\n    \"timeout_sec\": 45\n  },\n  {\n    \"name\": \"notify-svc\",\n    \"env\": \"prod\",\n    \"tls_enabled\": true,\n    \"max_retries\": 5,\n    \"timeout_sec\": 30\n  }\n]\n```\n\nPolicy rules (apply ONLY to services where `env == \"prod\"`; ignore `staging` services):\n1. `tls_enabled` must be `true`.\n2. `max_retries` must satisfy `1 <= max_retries <= 5`.\n3. `timeout_sec` must satisfy `timeout_sec <= 30`.\n\nCompute:\n- `non_compliant_services`: sorted list of `prod` service names that violate at least one rule.\n- `total_violations`: total number of individual rule violations summed across all `prod` services.\n\nOutput ONLY a valid JSON object `{\"non_compliant_services\": [...], \"total_violations\": <int>}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"non_compliant_services\": [\"billing-svc\", \"media-svc\"], \"total_violations\": 4}",
+    "reference_solver_code": "import json\n\nSERVICES = json.loads('[{\"name\": \"auth-svc\", \"env\": \"prod\", \"tls_enabled\": true, \"max_retries\": 3, \"timeout_sec\": 15}, {\"name\": \"billing-svc\", \"env\": \"prod\", \"tls_enabled\": false, \"max_retries\": 8, \"timeout_sec\": 20}, {\"name\": \"search-svc\", \"env\": \"staging\", \"tls_enabled\": false, \"max_retries\": 10, \"timeout_sec\": 60}, {\"name\": \"media-svc\", \"env\": \"prod\", \"tls_enabled\": true, \"max_retries\": 0, \"timeout_sec\": 45}, {\"name\": \"notify-svc\", \"env\": \"prod\", \"tls_enabled\": true, \"max_retries\": 5, \"timeout_sec\": 30}]')\nnon_compliant = []\ntotal_violations = 0\nfor svc in SERVICES:\n    if svc[\"env\"] != \"prod\":\n        continue\n    v = 0\n    if svc[\"tls_enabled\"] is not True:\n        v += 1\n    if not (1 <= svc[\"max_retries\"] <= 5):\n        v += 1\n    if not (svc[\"timeout_sec\"] <= 30):\n        v += 1\n    if v > 0:\n        non_compliant.append(svc[\"name\"])\n        total_violations += v\nnon_compliant.sort()\nprint(json.dumps({\"non_compliant_services\": non_compliant, \"total_violations\": total_violations}, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    expected = {\"non_compliant_services\": [\"billing-svc\", \"media-svc\"], \"total_violations\": 4}\n    if not isinstance(ans, dict) or set(ans.keys()) != set(expected.keys()):\n        return (False, \"missing or unexpected JSON keys\")\n    if not isinstance(ans[\"non_compliant_services\"], list) or not all(isinstance(x, str) for x in ans[\"non_compliant_services\"]):\n        return (False, \"non_compliant_services must be list[str]\")\n    if type(ans[\"total_violations\"]) is not int:\n        return (False, \"total_violations must be int\")\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"non_compliant_services\": [\"billing-svc\", \"media-svc\", \"search-svc\"], \"total_violations\": 7}",
+      "{\"non_compliant_services\": [\"billing-svc\", \"media-svc\"], \"total_violations\": 2}",
+      "{\"non_compliant_services\": [\"billing-svc\", \"media-svc\"], \"total_violations\": 3}"
+    ]
+  },
+  {
+    "task_id": "agent_ops_03_g0",
+    "seed_id": "agent_ops_03",
+    "track": "agent_ops",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "event_ledger_billing_reconciliation",
+    "capability_invariants": [
+      "Must filter out unsettled events and deduplicate retried event IDs before summing",
+      "Must reconcile signed charges and refunds accurately in integer cents per account"
+    ],
+    "prompt": "Reconcile the net settled balance (in integer cents) for each account (`acct_a` and `acct_b`) from the following billing event ledger:\n\n```json\n[\n  {\n    \"event_id\": \"e1\",\n    \"account\": \"acct_a\",\n    \"type\": \"charge\",\n    \"amount_cents\": 2500,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e2\",\n    \"account\": \"acct_b\",\n    \"type\": \"charge\",\n    \"amount_cents\": 4000,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e1\",\n    \"account\": \"acct_a\",\n    \"type\": \"charge\",\n    \"amount_cents\": 2500,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e3\",\n    \"account\": \"acct_a\",\n    \"type\": \"refund\",\n    \"amount_cents\": 700,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e4\",\n    \"account\": \"acct_b\",\n    \"type\": \"charge\",\n    \"amount_cents\": 1500,\n    \"status\": \"failed\"\n  },\n  {\n    \"event_id\": \"e5\",\n    \"account\": \"acct_b\",\n    \"type\": \"refund\",\n    \"amount_cents\": 1200,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e6\",\n    \"account\": \"acct_a\",\n    \"type\": \"charge\",\n    \"amount_cents\": 900,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e5\",\n    \"account\": \"acct_b\",\n    \"type\": \"refund\",\n    \"amount_cents\": 1200,\n    \"status\": \"settled\"\n  },\n  {\n    \"event_id\": \"e7\",\n    \"account\": \"acct_a\",\n    \"type\": \"refund\",\n    \"amount_cents\": 400,\n    \"status\": \"failed\"\n  },\n  {\n    \"event_id\": \"e8\",\n    \"account\": \"acct_b\",\n    \"type\": \"charge\",\n    \"amount_cents\": 650,\n    \"status\": \"settled\"\n  }\n]\n```\n\nRules:\n- Ignore all events where `status != \"settled\"`.\n- Deduplicate by `event_id` (if the same `event_id` appears multiple times, count it only once).\n- Each settled `\"charge\"` adds `amount_cents`; each settled `\"refund\"` subtracts `amount_cents`.\n\nOutput ONLY a valid JSON object `{\"acct_a\": <int>, \"acct_b\": <int>}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"acct_a\": 2700, \"acct_b\": 3450}",
+    "reference_solver_code": "import json\n\nLEDGER = json.loads('[{\"event_id\": \"e1\", \"account\": \"acct_a\", \"type\": \"charge\", \"amount_cents\": 2500, \"status\": \"settled\"}, {\"event_id\": \"e2\", \"account\": \"acct_b\", \"type\": \"charge\", \"amount_cents\": 4000, \"status\": \"settled\"}, {\"event_id\": \"e1\", \"account\": \"acct_a\", \"type\": \"charge\", \"amount_cents\": 2500, \"status\": \"settled\"}, {\"event_id\": \"e3\", \"account\": \"acct_a\", \"type\": \"refund\", \"amount_cents\": 700, \"status\": \"settled\"}, {\"event_id\": \"e4\", \"account\": \"acct_b\", \"type\": \"charge\", \"amount_cents\": 1500, \"status\": \"failed\"}, {\"event_id\": \"e5\", \"account\": \"acct_b\", \"type\": \"refund\", \"amount_cents\": 1200, \"status\": \"settled\"}, {\"event_id\": \"e6\", \"account\": \"acct_a\", \"type\": \"charge\", \"amount_cents\": 900, \"status\": \"settled\"}, {\"event_id\": \"e5\", \"account\": \"acct_b\", \"type\": \"refund\", \"amount_cents\": 1200, \"status\": \"settled\"}, {\"event_id\": \"e7\", \"account\": \"acct_a\", \"type\": \"refund\", \"amount_cents\": 400, \"status\": \"failed\"}, {\"event_id\": \"e8\", \"account\": \"acct_b\", \"type\": \"charge\", \"amount_cents\": 650, \"status\": \"settled\"}]')\nseen = set()\ntotals = {\"acct_a\": 0, \"acct_b\": 0}\nfor ev in LEDGER:\n    if ev[\"status\"] != \"settled\":\n        continue\n    if ev[\"event_id\"] in seen:\n        continue\n    seen.add(ev[\"event_id\"])\n    amt = ev[\"amount_cents\"]\n    if ev[\"type\"] == \"charge\":\n        totals[ev[\"account\"]] += amt\n    elif ev[\"type\"] == \"refund\":\n        totals[ev[\"account\"]] -= amt\nprint(json.dumps(totals, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    expected = {\"acct_a\": 2700, \"acct_b\": 3450}\n    if not isinstance(ans, dict) or set(ans.keys()) != {\"acct_a\", \"acct_b\"}:\n        return (False, \"must be JSON object with keys acct_a and acct_b\")\n    if type(ans[\"acct_a\"]) is not int or type(ans[\"acct_b\"]) is not int:\n        return (False, \"account balances must be int\")\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"acct_a\": 5200, \"acct_b\": 2250}",
+      "{\"acct_a\": 2300, \"acct_b\": 4950}",
+      "{\"acct_a\": 4100, \"acct_b\": 5850}"
+    ]
+  },
+  {
+    "task_id": "agent_ops_04_g0",
+    "seed_id": "agent_ops_04",
+    "track": "agent_ops",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "dag_pipeline_failure_tracing",
+    "capability_invariants": [
+      "Must traverse directed acyclic dependencies transitively from failed upstream jobs",
+      "Must partition pending jobs cleanly into blocked and runnable sets while excluding already-finished jobs"
+    ],
+    "prompt": "Inspect the following CI/CD pipeline DAG snapshot:\n\n```json\n{\n  \"lint\": {\n    \"depends_on\": [],\n    \"status\": \"passed\"\n  },\n  \"build_api\": {\n    \"depends_on\": [\n      \"lint\"\n    ],\n    \"status\": \"failed\"\n  },\n  \"build_ui\": {\n    \"depends_on\": [\n      \"lint\"\n    ],\n    \"status\": \"passed\"\n  },\n  \"test_api\": {\n    \"depends_on\": [\n      \"build_api\"\n    ],\n    \"status\": \"pending\"\n  },\n  \"test_ui\": {\n    \"depends_on\": [\n      \"build_ui\",\n      \"lint\"\n    ],\n    \"status\": \"pending\"\n  },\n  \"integration\": {\n    \"depends_on\": [\n      \"test_api\",\n      \"test_ui\"\n    ],\n    \"status\": \"pending\"\n  },\n  \"deploy\": {\n    \"depends_on\": [\n      \"integration\"\n    ],\n    \"status\": \"pending\"\n  }\n}\n```\n\nClassify ONLY the jobs whose current `status` is `\"pending\"` into two sorted lists:\n- `blocked`: pending jobs that have at least one direct OR transitive dependency with `status == \"failed\"`.\n- `runnable`: pending jobs that have NO direct or transitive failed dependencies.\n\nDo NOT include jobs that have already `\"passed\"` or `\"failed\"` in either list.\n\nOutput ONLY a valid JSON object `{\"blocked\": [...], \"runnable\": [...]}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"blocked\": [\"deploy\", \"integration\", \"test_api\"], \"runnable\": [\"test_ui\"]}",
+    "reference_solver_code": "import json\n\nPIPELINE = json.loads('{\"lint\": {\"depends_on\": [], \"status\": \"passed\"}, \"build_api\": {\"depends_on\": [\"lint\"], \"status\": \"failed\"}, \"build_ui\": {\"depends_on\": [\"lint\"], \"status\": \"passed\"}, \"test_api\": {\"depends_on\": [\"build_api\"], \"status\": \"pending\"}, \"test_ui\": {\"depends_on\": [\"build_ui\", \"lint\"], \"status\": \"pending\"}, \"integration\": {\"depends_on\": [\"test_api\", \"test_ui\"], \"status\": \"pending\"}, \"deploy\": {\"depends_on\": [\"integration\"], \"status\": \"pending\"}}')\n\ndef has_failed_dep(job):\n    stack = list(PIPELINE[job][\"depends_on\"])\n    visited = set()\n    while stack:\n        dep = stack.pop()\n        if dep in visited:\n            continue\n        visited.add(dep)\n        if PIPELINE[dep][\"status\"] == \"failed\":\n            return True\n        stack.extend(PIPELINE[dep][\"depends_on\"])\n    return False\n\nblocked = []\nrunnable = []\nfor job, meta in PIPELINE.items():\n    if meta[\"status\"] != \"pending\":\n        continue\n    if has_failed_dep(job):\n        blocked.append(job)\n    else:\n        runnable.append(job)\nblocked.sort()\nrunnable.sort()\nprint(json.dumps({\"blocked\": blocked, \"runnable\": runnable}, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    expected = {\"blocked\": [\"deploy\", \"integration\", \"test_api\"], \"runnable\": [\"test_ui\"]}\n    if not isinstance(ans, dict) or set(ans.keys()) != {\"blocked\", \"runnable\"}:\n        return (False, \"must be JSON object with keys blocked and runnable\")\n    for k in (\"blocked\", \"runnable\"):\n        if not isinstance(ans[k], list) or not all(isinstance(x, str) for x in ans[k]):\n            return (False, f\"{k} must be list[str]\")\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"blocked\": [\"test_api\"], \"runnable\": [\"deploy\", \"integration\", \"test_ui\"]}",
+      "{\"blocked\": [\"build_api\", \"deploy\", \"integration\", \"test_api\"], \"runnable\": [\"test_ui\"]}",
+      "{\"blocked\": [\"deploy\", \"integration\", \"test_api\"], \"runnable\": [\"build_ui\", \"lint\", \"test_ui\"]}"
+    ]
+  },
+  {
+    "task_id": "agent_ops_05_g0",
+    "seed_id": "agent_ops_05",
+    "track": "agent_ops",
+    "generation": 0,
+    "arm": "seed",
+    "parent_id": null,
+    "operator_used": "seed",
+    "capability_tag": "audit_sequence_anomaly_detection",
+    "capability_invariants": [
+      "Must detect duplicate transaction identifiers and missing sequence numbers across an event stream",
+      "Must identify exact 0-based indices of timestamp monotonicity inversions"
+    ],
+    "prompt": "Inspect the following ordered audit log stream (0-based array indices `0` through `8`):\n\n```json\n[\n  {\n    \"seq\": 1,\n    \"tx_id\": \"TX-101\",\n    \"ts\": \"2026-05-01T10:00:00Z\"\n  },\n  {\n    \"seq\": 2,\n    \"tx_id\": \"TX-102\",\n    \"ts\": \"2026-05-01T10:00:05Z\"\n  },\n  {\n    \"seq\": 3,\n    \"tx_id\": \"TX-103\",\n    \"ts\": \"2026-05-01T10:00:10Z\"\n  },\n  {\n    \"seq\": 4,\n    \"tx_id\": \"TX-102\",\n    \"ts\": \"2026-05-01T10:00:08Z\"\n  },\n  {\n    \"seq\": 6,\n    \"tx_id\": \"TX-105\",\n    \"ts\": \"2026-05-01T10:00:15Z\"\n  },\n  {\n    \"seq\": 7,\n    \"tx_id\": \"TX-106\",\n    \"ts\": \"2026-05-01T10:00:20Z\"\n  },\n  {\n    \"seq\": 8,\n    \"tx_id\": \"TX-107\",\n    \"ts\": \"2026-05-01T10:00:25Z\"\n  },\n  {\n    \"seq\": 9,\n    \"tx_id\": \"TX-107\",\n    \"ts\": \"2026-05-01T10:00:22Z\"\n  },\n  {\n    \"seq\": 10,\n    \"tx_id\": \"TX-109\",\n    \"ts\": \"2026-05-01T10:00:30Z\"\n  }\n]\n```\n\nDetect all anomalies and compute:\n- `duplicate_tx_ids`: sorted list of `tx_id` strings that appear more than once in the stream.\n- `missing_seqs`: sorted list of integers from `min(seq)` to `max(seq)` inclusive that do not appear in any record.\n- `out_of_order_indices`: sorted list of 0-based array indices `i >= 1` where record `i` has a timestamp `ts` strictly earlier than record `i - 1`'s timestamp `ts`.\n\nOutput ONLY a valid JSON object `{\"duplicate_tx_ids\": [...], \"missing_seqs\": [...], \"out_of_order_indices\": [...]}` inside `<answer>...</answer>` tags.",
+    "response_format": "json_answer",
+    "reference_solution": "{\"duplicate_tx_ids\": [\"TX-102\", \"TX-107\"], \"missing_seqs\": [5], \"out_of_order_indices\": [3, 7]}",
+    "reference_solver_code": "import json\nfrom collections import Counter\n\nRECORDS = json.loads('[{\"seq\": 1, \"tx_id\": \"TX-101\", \"ts\": \"2026-05-01T10:00:00Z\"}, {\"seq\": 2, \"tx_id\": \"TX-102\", \"ts\": \"2026-05-01T10:00:05Z\"}, {\"seq\": 3, \"tx_id\": \"TX-103\", \"ts\": \"2026-05-01T10:00:10Z\"}, {\"seq\": 4, \"tx_id\": \"TX-102\", \"ts\": \"2026-05-01T10:00:08Z\"}, {\"seq\": 6, \"tx_id\": \"TX-105\", \"ts\": \"2026-05-01T10:00:15Z\"}, {\"seq\": 7, \"tx_id\": \"TX-106\", \"ts\": \"2026-05-01T10:00:20Z\"}, {\"seq\": 8, \"tx_id\": \"TX-107\", \"ts\": \"2026-05-01T10:00:25Z\"}, {\"seq\": 9, \"tx_id\": \"TX-107\", \"ts\": \"2026-05-01T10:00:22Z\"}, {\"seq\": 10, \"tx_id\": \"TX-109\", \"ts\": \"2026-05-01T10:00:30Z\"}]')\ntx_counts = Counter(r[\"tx_id\"] for r in RECORDS)\nduplicate_tx_ids = sorted(tx for tx, c in tx_counts.items() if c > 1)\n\nseqs = {r[\"seq\"] for r in RECORDS}\nmissing_seqs = sorted(s for s in range(min(seqs), max(seqs) + 1) if s not in seqs)\n\nout_of_order_indices = [\n    i for i in range(1, len(RECORDS))\n    if RECORDS[i][\"ts\"] < RECORDS[i - 1][\"ts\"]\n]\nprint(json.dumps({\n    \"duplicate_tx_ids\": duplicate_tx_ids,\n    \"missing_seqs\": missing_seqs,\n    \"out_of_order_indices\": out_of_order_indices,\n}, sort_keys=True))",
+    "verifier_code": "import json\n\ndef verify(candidate: str) -> tuple[bool, str]:\n    if not isinstance(candidate, str) or not candidate.strip():\n        return (False, \"empty candidate\")\n    try:\n        ans = json.loads(candidate.strip())\n    except json.JSONDecodeError as exc:\n        return (False, f\"invalid JSON: {exc}\")\n    expected = {\n        \"duplicate_tx_ids\": [\"TX-102\", \"TX-107\"],\n        \"missing_seqs\": [5],\n        \"out_of_order_indices\": [3, 7],\n    }\n    if not isinstance(ans, dict) or set(ans.keys()) != set(expected.keys()):\n        return (False, \"missing or unexpected JSON keys\")\n    if not isinstance(ans[\"duplicate_tx_ids\"], list) or not all(isinstance(x, str) for x in ans[\"duplicate_tx_ids\"]):\n        return (False, \"duplicate_tx_ids must be list[str]\")\n    for k in (\"missing_seqs\", \"out_of_order_indices\"):\n        if not isinstance(ans[k], list) or not all(type(x) is int for x in ans[k]):\n            return (False, f\"{k} must be list[int]\")\n    if ans != expected:\n        return (False, f\"expected {expected}, got {ans}\")\n    return (True, \"ok\")",
+    "decoy_wrong_answers": [
+      "{\"duplicate_tx_ids\": [\"TX-102\", \"TX-107\"], \"missing_seqs\": [5], \"out_of_order_indices\": [4, 8]}",
+      "{\"duplicate_tx_ids\": [\"TX-102\", \"TX-107\"], \"missing_seqs\": [5], \"out_of_order_indices\": [2, 6]}",
+      "{\"duplicate_tx_ids\": [\"TX-102\"], \"missing_seqs\": [5], \"out_of_order_indices\": [3, 7]}"
+    ]
+  }
+]

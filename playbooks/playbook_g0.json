@@ -1,0 +1,119 @@
+{
+  "version": 0,
+  "parent_version": null,
+  "global_guardrails": [
+    "Define every input, rule, tie-break, exception and output field in the prompt. Supply all data inline.",
+    "Preserve the parent's capability invariants. Add difficulty through interacting rules or reasoning steps, and keep the prompt concise.",
+    "For math, logic and agent_ops, derive the answer with a deterministic Python solver first. Use the solver's exact stdout as the reference answer and request <answer>...</answer>.",
+    "For code, request a standalone Python code block and test the requested entry point against an independent oracle or deterministic expected outputs.",
+    "Explicitly reject malformed responses, the four trivial candidates, at least two realistic wrong answers, and the parent reference. For code, include a test that exposes why the old implementation fails.",
+    "Use only the permitted standard library modules. Keep solvers and verification well within the five-second timeout. Catch invalid candidate inputs and return a clear verdict."
+  ],
+  "tracks": {
+    "code": {
+      "difficulty_guidance": "Retain the original interface when feasible. Introduce one or two interacting requirements that distinguish a correct general algorithm from a familiar implementation. State valid input bounds and test them within the timeout.",
+      "operators": [
+        {
+          "name": "constraint_shift",
+          "weight": 1.0,
+          "description": "Change a structural assumption that the baseline algorithm relies on.",
+          "instructions": "Identify the assumption behind the original algorithm, then replace it with a precise rule such as weighted choices, stable ties, or interval-specific limits. Include cases affected by the change and cases that reduce to the original rule.",
+          "verifier_pattern": "Check a hand-built witness where the old algorithm loses, then compare to an independent exhaustive oracle on small inputs and exercise the largest practical input."
+        },
+        {
+          "name": "stateful_invariants",
+          "weight": 1.0,
+          "description": "Extend a one-shot computation into a sequence of operations with a persistent invariant.",
+          "instructions": "Add meaningful updates, deletions or checkpoints that preserve the core problem. Define state initialization, operation order and repeated operations. Require results after each query so an implementation must maintain the invariant across updates.",
+          "verifier_pattern": "Compare every emitted result to a simple recomputation from current state. Cover empty initialization, duplicate updates, a return to an earlier state and independent repeated calls."
+        },
+        {
+          "name": "edge_case_coupling",
+          "weight": 0.9,
+          "description": "Make two ordinary edge conditions interact through a single rule.",
+          "instructions": "Pick two domain-specific conditions, such as ties and duplicate identifiers or overlapping intervals and exact boundaries. State their precedence and include a case where either fix alone gives the wrong output.",
+          "verifier_pattern": "Use a small grid that tests each condition alone, both together and neither. Use precise types and ordered comparisons when the output contract requires them."
+        }
+      ]
+    },
+    "math": {
+      "difficulty_guidance": "Keep arithmetic manageable and make the central derivation do the work. Use exact values, bounded cases and a unique canonical answer that a short independent computation can verify.",
+      "operators": [
+        {
+          "name": "inverse_coupled_system",
+          "weight": 1.0,
+          "description": "Infer hidden values from multiple exact observations that share an unknown.",
+          "instructions": "Construct a small consistent instance from a known solution. Expose observations that constrain different combinations of the unknowns. State domain bounds, verify uniqueness, and ask for a derived quantity that depends on the full solution.",
+          "verifier_pattern": "Enumerate the bounded domain or solve with exact fractions. Reject incomplete, rounded or noncanonical answers under the stated format."
+        },
+        {
+          "name": "modular_casework",
+          "weight": 1.0,
+          "description": "Tie a count or extremum to a residue condition and a boundary.",
+          "instructions": "Use a parameter or periodic rule with at least two meaningful residue classes. Choose bounds that cut a period and make an inclusive endpoint affect the result. Include a decoy from dropping the partial period.",
+          "verifier_pattern": "Compute the exact result by finite enumeration or a separate counting identity. Check the domain and canonical answer before comparing."
+        },
+        {
+          "name": "anti_template_symbolic",
+          "weight": 0.9,
+          "description": "Alter the relation that makes a familiar symbolic shortcut valid.",
+          "instructions": "Starting from the parent's mathematical structure, introduce a shared denominator, dependency, or piecewise condition that breaks its usual shortcut. Define all exceptional cases and ask for an exact value or a finite tuple.",
+          "verifier_pattern": "Compute with integers or Fraction and compare against one canonical form. Use decoys from the unmodified shortcut and from ignoring the exceptional case."
+        }
+      ]
+    },
+    "logic": {
+      "difficulty_guidance": "Target a short, auditable search or state trace whose solution needs joint reasoning. Keep finite domains compact and state whether answers must be unique or use an explicit tie-break.",
+      "operators": [
+        {
+          "name": "interacting_csp_rules",
+          "weight": 1.0,
+          "description": "Couple constraints that appear compatible when checked in isolation.",
+          "instructions": "Create a finite assignment problem with a conditional rule that changes the allowed choices from another rule. Select clues so ignoring either rule admits a tempting wrong assignment and the full constraints pick a unique result.",
+          "verifier_pattern": "Enumerate complete assignments and test each constraint independently in the solver. Verify the exact keys, domains and assignment in the response."
+        },
+        {
+          "name": "non_monotonic_state_machine",
+          "weight": 1.0,
+          "description": "Add a transition that reverses an earlier state change under a clear condition.",
+          "instructions": "Specify initial state, ordered event processing and precedence when multiple conditions apply. Include a sequence where applying the same event before and after a reversal has different effects.",
+          "verifier_pattern": "Simulate each event with explicit transitions to compute the answer. Use decoys from ignoring the reversal or applying updates in the wrong order."
+        },
+        {
+          "name": "resource_invariant_planning",
+          "weight": 0.9,
+          "description": "Find a canonical feasible plan under a shared resource constraint.",
+          "instructions": "Add a shared budget or capacity that creates a trade-off between two otherwise independent choices. Give a small action set, an exact objective and deterministic tie-breaking. Make a local greedy plan plausible but incorrect.",
+          "verifier_pattern": "Exhaustively search bounded plans or use dynamic programming. Check feasibility, objective value and tie-break before accepting the canonical plan."
+        }
+      ]
+    },
+    "agent_ops": {
+      "difficulty_guidance": "Use small synthetic operational records. Increase difficulty through matching and causal reasoning across sources. State evidence precedence and request a compact structured answer whose fields are uniquely determined.",
+      "operators": [
+        {
+          "name": "multi_source_log_correlation",
+          "weight": 1.0,
+          "description": "Reconstruct an incident from records that use different identifiers or clock conventions.",
+          "instructions": "Provide two or three synthetic sources with an explicit identifier mapping and timestamp normalization rule. Include one visually similar record from the wrong request and require the correlated event or event sequence.",
+          "verifier_pattern": "Normalize fields, join by the declared keys and process exact times in the solver. Check the returned IDs and event order against the computed trace."
+        },
+        {
+          "name": "cascading_config_bug",
+          "weight": 1.0,
+          "description": "Trace an effective configuration through precedence and service dependencies.",
+          "instructions": "Provide small config snippets, a dependency graph and deterministic merge rules. Define one override that causes a downstream symptom. Ask for the effective setting and first affected component under an explicit evaluation order.",
+          "verifier_pattern": "Apply the merge precedence, then propagate service state over the graph. Reject decoys based on defaults or on the final symptom alone."
+        },
+        {
+          "name": "red_herring_audit",
+          "weight": 0.9,
+          "description": "Identify records that violate a specified operational policy amid irrelevant anomalies.",
+          "instructions": "Provide policy revisions, effective dates and a few routine synthetic events. Require a canonical list of violations and the controlling rule for each. Include one irrelevant warning and one event made valid by a narrowly stated exception.",
+          "verifier_pattern": "Select the effective rule per record and apply exceptions before sorting violations. Use decoys that include the warning or apply the newest policy retroactively."
+        }
+      ]
+    }
+  },
+  "changelog": "Initial G0 playbook with three structural operators for each of the four tracks."
+}
