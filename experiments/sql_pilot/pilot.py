@@ -71,25 +71,33 @@ def open_readonly(path):
 
 def query(path, sql):
     with closing(open_readonly(path)) as db:
-        # The query can read and compute against this single immutable snapshot.
-        db.execute("PRAGMA query_only = ON")
-        allow = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION,
-                 sqlite3.SQLITE_RECURSIVE}
+        return query_connection(db, sql)
 
-        def authorize(action, _first, second, _database, _origin):
-            if action not in allow or (action == sqlite3.SQLITE_FUNCTION and
-                                      second.lower() in {"load_extension", "readfile", "writefile"}):
-                return sqlite3.SQLITE_DENY
-            return sqlite3.SQLITE_OK
 
-        db.set_authorizer(authorize)
-        deadline = time.monotonic() + 5
-        db.set_progress_handler(lambda: time.monotonic() > deadline, 5000)
+def query_connection(db, sql):
+    """Run one bounded read-only query and leave the connection in query-only mode."""
+    db.execute("PRAGMA query_only = ON")
+    allow = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION,
+             sqlite3.SQLITE_RECURSIVE}
+
+    def authorize(action, _first, second, _database, _origin):
+        if action not in allow or (action == sqlite3.SQLITE_FUNCTION and
+                                  second.lower() in {"load_extension", "readfile", "writefile"}):
+            return sqlite3.SQLITE_DENY
+        return sqlite3.SQLITE_OK
+
+    db.set_authorizer(authorize)
+    deadline = time.monotonic() + 5
+    db.set_progress_handler(lambda: time.monotonic() > deadline, 5000)
+    try:
         cursor = db.execute(sql)
         rows = cursor.fetchmany(20001)
         if not cursor.description or len(rows) > 20000:
             raise ValueError("query lacks a result set or exceeds the row limit")
         return len(cursor.description), rows
+    finally:
+        db.set_progress_handler(None, 0)
+        db.set_authorizer(None)
 
 
 def equal(expected, actual, ordered):

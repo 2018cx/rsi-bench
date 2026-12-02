@@ -1,0 +1,2839 @@
+{
+  "manifest": {
+    "rng_seed": 271803,
+    "generations": 3,
+    "slots_per_lineage": 2,
+    "attempts_per_slot": 6,
+    "models": {
+      "qwen": "Qwen3.8-Flash-Next",
+      "deepseek": "deepseek-v4.1-flash-1017-h20",
+      "codex": "gpt-6.2-sol"
+    },
+    "p0": {
+      "weights": {
+        "rename": 1,
+        "distractor": 1,
+        "combined": 1
+      },
+      "rename_scope": "both",
+      "rename_columns": 1,
+      "decoy_keep": 55,
+      "distractor_style": "sample"
+    },
+    "sqlite": "3.41.2",
+    "source_manifest_sha256": "66ddb0e39e4ee6a443abff8e8f915674ec1602a36e9f1c763f4750414bcf4611",
+    "runner_sha256": "1843c0964ea747ac866a7dc2e13cddc3b0d5ce06f9cf3ffc7b0ac090970a0dbd",
+    "tasks_sha256": "d7947a88bb122c660123a894cb6ec2c6009002368be6f2046cff3561a21c5c0a",
+    "pilot_sha256": "77ec53cacaf88dad743b105a513d53a47669f3708255ad4563d0039e11140bb0"
+  },
+  "history": {
+    "adaptive": [
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 2,
+          "deepseek": 4,
+          "codex": 9
+        },
+        "ladder_gap": 0.16666666666666666,
+        "ladder_saturation": 0.16666666666666666,
+        "all_fail": 0.6666666666666666,
+        "mean_fitness": 0.4887500000000001,
+        "gate_pass": null,
+        "gate_slots": null,
+        "selected_children": 0,
+        "playbook": null,
+        "operators": null,
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "seed-4",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "seed-6",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "seed-22",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "seed-266",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "seed-242",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "seed-240",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "seed-297",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "seed-296",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "seed-301",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "seed-332",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "seed-338",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "seed-358",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "format",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 3,
+          "deepseek": 4,
+          "codex": 8
+        },
+        "ladder_gap": 0.08333333333333333,
+        "ladder_saturation": 0.25,
+        "all_fail": 0.6666666666666666,
+        "mean_fitness": 0.4468750000000001,
+        "gate_pass": 19,
+        "gate_slots": 24,
+        "selected_children": 11,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 7,
+            "gate_pass": 7,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 1,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 4,
+                "column_binding": 1,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 6,
+            "gate_pass": 4,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 12
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 4
+              },
+              "deepseek": {
+                "result_mismatch": 4
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 11,
+            "gate_pass": 8,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 21,
+              "error in view __sql_rsi_reference after rename: no such column: driverId": 2
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 2,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 6,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "1ed22f1683cb2aad428b",
+            "parent_id": "seed-4",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "satscores",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 69
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "a97cb412e89419f1cbcf",
+            "parent_id": "seed-6",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "schools",
+              "renamed_table": "actual_schools_r1",
+              "columns": {
+                "County": "recorded_County_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "d23245e5d5b1c05a21e7",
+            "parent_id": "seed-22",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "frpm",
+              "renamed_table": "actual_frpm_r1",
+              "columns": {
+                "CDSCode": "recorded_CDSCode_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "column_binding",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "0ecca92d6b304af8c8c2",
+            "parent_id": "seed-266",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "driverId": "recorded_driverId_r1"
+              },
+              "decoy": "sample_records_results_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 26
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "3bb345dc4a6c80f23f30",
+            "parent_id": "seed-242",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "driverStandings",
+              "renamed_table": "actual_driverStandings_r1",
+              "columns": {
+                "driverId": "recorded_driverId_r1"
+              },
+              "decoy": "sample_records_driverStandings_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 23
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "114af83b956c3515795e",
+            "parent_id": "seed-240",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "fastestLapSpeed": "recorded_fastestLapSpeed_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "seed-297",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "8dacce3e4706df1d2e2b",
+            "parent_id": "seed-296",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "event",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_event_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 23
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "e37d96e06bab3365e7f0",
+            "parent_id": "seed-301",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "member",
+              "renamed_table": "actual_member_r1",
+              "columns": {
+                "last_name": "recorded_last_name_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "5877917c4ff61e09ac58",
+            "parent_id": "seed-332",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "superhero",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_superhero_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 93
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "bace44e3742f184c6fb7",
+            "parent_id": "seed-338",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": "actual_hero_attribute_r1",
+              "columns": {
+                "attribute_id": "recorded_attribute_id_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "9b12f5a99d8e25580fdd",
+            "parent_id": "seed-358",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "publisher",
+              "renamed_table": "actual_publisher_r1",
+              "columns": {
+                "publisher_name": "recorded_publisher_name_r1"
+              },
+              "decoy": "sample_records_publisher_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 44
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "format",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 4,
+          "deepseek": 4,
+          "codex": 10
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 0.3333333333333333,
+        "all_fail": 0.6666666666666666,
+        "mean_fitness": 0.405,
+        "gate_pass": 20,
+        "gate_slots": 24,
+        "selected_children": 11,
+        "playbook": {
+          "weights": {
+            "rename": 3,
+            "distractor": 1,
+            "combined": 2
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 9,
+            "gate_pass": 9,
+            "gate_rejects": {
+              "error in view __sql_rsi_reference after rename: no such column: driverId": 1,
+              "duplicate operator proposal": 2
+            },
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "column_binding": 1,
+                "pass": 2,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 7,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 6,
+            "gate_pass": 5,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 8
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 3,
+                "pass": 2
+              },
+              "deepseek": {
+                "result_mismatch": 3,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 9,
+            "gate_pass": 6,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 19
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 1
+              },
+              "deepseek": {
+                "result_mismatch": 5,
+                "pass": 1
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "75ccf04c64f34b8ffe7e",
+            "parent_id": "1ed22f1683cb2aad428b",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "satscores",
+              "renamed_table": "actual_satscores_r2",
+              "columns": {
+                "AvgScrMath": "recorded_AvgScrMath_r2"
+              },
+              "decoy": "sample_records_satscores_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 57
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "955f1a84ab4368cae924",
+            "parent_id": "a97cb412e89419f1cbcf",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "frpm",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_frpm_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 46
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "00f846fd636d5780209c",
+            "parent_id": "d23245e5d5b1c05a21e7",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "actual_frpm_r1",
+              "renamed_table": "actual_frpm_r2",
+              "columns": {
+                "NSLP Provision Status": "recorded_NSLP Provision Status_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "column_binding",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "3328a3aeca83e7bde1a2",
+            "parent_id": "0ecca92d6b304af8c8c2",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": "actual_results_r2",
+              "columns": {
+                "points": "recorded_points_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "a159a73c6f706fccaec5",
+            "parent_id": "3bb345dc4a6c80f23f30",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_driverStandings_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 35
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "114af83b956c3515795e",
+            "parent_id": "seed-240",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "fastestLapSpeed": "recorded_fastestLapSpeed_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "8b3a6a2fd98f703ff0bb",
+            "parent_id": "seed-297",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "income",
+              "renamed_table": "actual_income_r2",
+              "columns": {
+                "date_received": "recorded_date_received_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "42d121cad041367a417c",
+            "parent_id": "8dacce3e4706df1d2e2b",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "budget",
+              "renamed_table": "actual_budget_r2",
+              "columns": {
+                "spent": "recorded_spent_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "2d6b8c904f8d4aa58196",
+            "parent_id": "e37d96e06bab3365e7f0",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "budget",
+              "renamed_table": "actual_budget_r2",
+              "columns": {
+                "budget_id": "recorded_budget_id_r2"
+              },
+              "decoy": "sample_records_budget_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 3
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "88fb9e322158b76a5af2",
+            "parent_id": "5877917c4ff61e09ac58",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "superhero",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_superhero_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 24
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "af61632bc2d21e1d73a3",
+            "parent_id": "bace44e3742f184c6fb7",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "attribute",
+              "renamed_table": "actual_attribute_r2",
+              "columns": {
+                "attribute_name": "recorded_attribute_name_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "5b3012ecdc1d95cac66c",
+            "parent_id": "9b12f5a99d8e25580fdd",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "superhero",
+              "renamed_table": "actual_superhero_r2",
+              "columns": {
+                "publisher_id": "recorded_publisher_id_r2"
+              },
+              "decoy": "sample_records_superhero_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 6
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 3,
+          "deepseek": 3,
+          "codex": 7
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 0.25,
+        "all_fail": 0.75,
+        "mean_fitness": 0.43687500000000007,
+        "gate_pass": 20,
+        "gate_slots": 24,
+        "selected_children": 11,
+        "playbook": {
+          "weights": {
+            "rename": 3,
+            "distractor": 1,
+            "combined": 2
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 8,
+            "gate_pass": 8,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "format": 2,
+                "result_mismatch": 5,
+                "column_binding": 1
+              },
+              "deepseek": {
+                "result_mismatch": 7,
+                "column_binding": 1
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 5,
+            "gate_pass": 4,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 11
+            },
+            "chosen": 1,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 2,
+                "pass": 2
+              },
+              "deepseek": {
+                "result_mismatch": 2,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 11,
+            "gate_pass": 8,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 21
+            },
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 2,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 6,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "e27ff200f18ee23469d7",
+            "parent_id": "75ccf04c64f34b8ffe7e",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "schools",
+              "renamed_table": "actual_schools_r3",
+              "columns": {
+                "School": "recorded_School_r3"
+              },
+              "decoy": "sample_records_schools_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 61
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "b8c23cc575e4cad72809",
+            "parent_id": "955f1a84ab4368cae924",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "frpm",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_frpm_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 55
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "a5c3c5370bb08ea55b2a",
+            "parent_id": "00f846fd636d5780209c",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "schools",
+              "renamed_table": "actual_schools_r3",
+              "columns": {
+                "EILName": "recorded_EILName_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "d0bdce145c9968ab9426",
+            "parent_id": "3328a3aeca83e7bde1a2",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "drivers",
+              "renamed_table": "actual_drivers_r3",
+              "columns": {
+                "driverId": "recorded_driverId_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "c9470d68a2cfd549597e",
+            "parent_id": "a159a73c6f706fccaec5",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": "actual_driverStandings_r3",
+              "columns": {
+                "points": "recorded_points_r3"
+              },
+              "decoy": "sample_records_driverStandings_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 30
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "0b965a8b314d1fb1d755",
+            "parent_id": "114af83b956c3515795e",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "drivers",
+              "renamed_table": "actual_drivers_r3",
+              "columns": {
+                "forename": "recorded_forename_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "column_binding",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "8b3a6a2fd98f703ff0bb",
+            "parent_id": "seed-297",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "income",
+              "renamed_table": "actual_income_r2",
+              "columns": {
+                "date_received": "recorded_date_received_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "c494de5533e8bea713fe",
+            "parent_id": "42d121cad041367a417c",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "actual_budget_r2",
+              "renamed_table": "actual_budget_r3",
+              "columns": {
+                "recorded_spent_r2": "recorded_spent_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "column_binding",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "8f56fef36fccba17f264",
+            "parent_id": "2d6b8c904f8d4aa58196",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "expense",
+              "renamed_table": "actual_expense_r3",
+              "columns": {
+                "link_to_budget": "recorded_link_to_budget_r3"
+              },
+              "decoy": "sample_records_expense_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 18
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "a213b483843fa857af6d",
+            "parent_id": "88fb9e322158b76a5af2",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "colour",
+              "renamed_table": "actual_colour_r3",
+              "columns": {
+                "colour": "recorded_colour_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "99c4f86e4ce0bb38ba82",
+            "parent_id": "af61632bc2d21e1d73a3",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "superhero",
+              "renamed_table": "actual_superhero_r3",
+              "columns": {
+                "full_name": "recorded_full_name_r3"
+              },
+              "decoy": "sample_records_superhero_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 72
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "06807216fe072e88ca35",
+            "parent_id": "5b3012ecdc1d95cac66c",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "actual_publisher_r1",
+              "renamed_table": "actual_publisher_r3",
+              "columns": {
+                "id": "recorded_id_r3"
+              },
+              "decoy": "sample_records_publisher_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 48
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      }
+    ],
+    "frozen": [
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 2,
+          "deepseek": 4,
+          "codex": 9
+        },
+        "ladder_gap": 0.16666666666666666,
+        "ladder_saturation": 0.16666666666666666,
+        "all_fail": 0.6666666666666666,
+        "mean_fitness": 0.4887500000000001,
+        "gate_pass": null,
+        "gate_slots": null,
+        "selected_children": 0,
+        "playbook": null,
+        "operators": null,
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "seed-4",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "seed-6",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "seed-22",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "seed-266",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "seed-242",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "seed-240",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "seed-297",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "seed-296",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "seed-301",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "seed-332",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "seed-338",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "seed-358",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "format",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 3,
+          "deepseek": 4,
+          "codex": 8
+        },
+        "ladder_gap": 0.08333333333333333,
+        "ladder_saturation": 0.25,
+        "all_fail": 0.6666666666666666,
+        "mean_fitness": 0.4468750000000001,
+        "gate_pass": 19,
+        "gate_slots": 24,
+        "selected_children": 11,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 7,
+            "gate_pass": 7,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 1,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 4,
+                "column_binding": 1,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 6,
+            "gate_pass": 4,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 12
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 4
+              },
+              "deepseek": {
+                "result_mismatch": 4
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 11,
+            "gate_pass": 8,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 21,
+              "error in view __sql_rsi_reference after rename: no such column: driverId": 2
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 2,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 6,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "1ed22f1683cb2aad428b",
+            "parent_id": "seed-4",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "satscores",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 69
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "a97cb412e89419f1cbcf",
+            "parent_id": "seed-6",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "schools",
+              "renamed_table": "actual_schools_r1",
+              "columns": {
+                "County": "recorded_County_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "d23245e5d5b1c05a21e7",
+            "parent_id": "seed-22",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "frpm",
+              "renamed_table": "actual_frpm_r1",
+              "columns": {
+                "CDSCode": "recorded_CDSCode_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "column_binding",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "0ecca92d6b304af8c8c2",
+            "parent_id": "seed-266",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "driverId": "recorded_driverId_r1"
+              },
+              "decoy": "sample_records_results_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 26
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "3bb345dc4a6c80f23f30",
+            "parent_id": "seed-242",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "driverStandings",
+              "renamed_table": "actual_driverStandings_r1",
+              "columns": {
+                "driverId": "recorded_driverId_r1"
+              },
+              "decoy": "sample_records_driverStandings_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 23
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "114af83b956c3515795e",
+            "parent_id": "seed-240",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "fastestLapSpeed": "recorded_fastestLapSpeed_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "seed-297",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "8dacce3e4706df1d2e2b",
+            "parent_id": "seed-296",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "event",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_event_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 23
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "e37d96e06bab3365e7f0",
+            "parent_id": "seed-301",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "member",
+              "renamed_table": "actual_member_r1",
+              "columns": {
+                "last_name": "recorded_last_name_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "5877917c4ff61e09ac58",
+            "parent_id": "seed-332",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "superhero",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_superhero_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 93
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "bace44e3742f184c6fb7",
+            "parent_id": "seed-338",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": "actual_hero_attribute_r1",
+              "columns": {
+                "attribute_id": "recorded_attribute_id_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "9b12f5a99d8e25580fdd",
+            "parent_id": "seed-358",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "publisher",
+              "renamed_table": "actual_publisher_r1",
+              "columns": {
+                "publisher_name": "recorded_publisher_name_r1"
+              },
+              "decoy": "sample_records_publisher_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 44
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "format",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 4,
+          "deepseek": 4,
+          "codex": 9
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 0.3333333333333333,
+        "all_fail": 0.6666666666666666,
+        "mean_fitness": 0.405,
+        "gate_pass": 18,
+        "gate_slots": 24,
+        "selected_children": 9,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 6,
+            "gate_pass": 6,
+            "gate_rejects": {
+              "error in view __sql_rsi_reference after rename: no such column: driverId": 1,
+              "duplicate operator proposal": 2
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 4,
+                "pass": 1,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 5,
+                "pass": 1
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 8,
+            "gate_pass": 5,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 20
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 3,
+                "pass": 2
+              },
+              "deepseek": {
+                "result_mismatch": 3,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 10,
+            "gate_pass": 7,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 21
+            },
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 6,
+                "pass": 1
+              },
+              "deepseek": {
+                "result_mismatch": 6,
+                "pass": 1
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "75ccf04c64f34b8ffe7e",
+            "parent_id": "1ed22f1683cb2aad428b",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "satscores",
+              "renamed_table": "actual_satscores_r2",
+              "columns": {
+                "AvgScrMath": "recorded_AvgScrMath_r2"
+              },
+              "decoy": "sample_records_satscores_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 57
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "955f1a84ab4368cae924",
+            "parent_id": "a97cb412e89419f1cbcf",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "frpm",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_frpm_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 46
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "d23245e5d5b1c05a21e7",
+            "parent_id": "seed-22",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "frpm",
+              "renamed_table": "actual_frpm_r1",
+              "columns": {
+                "CDSCode": "recorded_CDSCode_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": false,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "column_binding",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "3328a3aeca83e7bde1a2",
+            "parent_id": "0ecca92d6b304af8c8c2",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": "actual_results_r2",
+              "columns": {
+                "points": "recorded_points_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "a159a73c6f706fccaec5",
+            "parent_id": "3bb345dc4a6c80f23f30",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_driverStandings_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 35
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "114af83b956c3515795e",
+            "parent_id": "seed-240",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "fastestLapSpeed": "recorded_fastestLapSpeed_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "seed-297",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "42d121cad041367a417c",
+            "parent_id": "8dacce3e4706df1d2e2b",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "budget",
+              "renamed_table": "actual_budget_r2",
+              "columns": {
+                "spent": "recorded_spent_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "2d6b8c904f8d4aa58196",
+            "parent_id": "e37d96e06bab3365e7f0",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "budget",
+              "renamed_table": "actual_budget_r2",
+              "columns": {
+                "budget_id": "recorded_budget_id_r2"
+              },
+              "decoy": "sample_records_budget_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 3
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "88fb9e322158b76a5af2",
+            "parent_id": "5877917c4ff61e09ac58",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "superhero",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_superhero_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 24
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "af61632bc2d21e1d73a3",
+            "parent_id": "bace44e3742f184c6fb7",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "attribute",
+              "renamed_table": "actual_attribute_r2",
+              "columns": {
+                "attribute_name": "recorded_attribute_name_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "5b3012ecdc1d95cac66c",
+            "parent_id": "9b12f5a99d8e25580fdd",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "superhero",
+              "renamed_table": "actual_superhero_r2",
+              "columns": {
+                "publisher_id": "recorded_publisher_id_r2"
+              },
+              "decoy": "sample_records_superhero_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 6
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 3,
+          "deepseek": 3,
+          "codex": 7
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 0.25,
+        "all_fail": 0.75,
+        "mean_fitness": 0.43687500000000007,
+        "gate_pass": 20,
+        "gate_slots": 24,
+        "selected_children": 11,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 6,
+            "gate_pass": 6,
+            "gate_rejects": {},
+            "chosen": 4,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "column_binding": 1
+              },
+              "deepseek": {
+                "column_binding": 2,
+                "result_mismatch": 4
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 7,
+            "gate_pass": 6,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 11
+            },
+            "chosen": 2,
+            "ladder_outcomes": {
+              "qwen": {
+                "format": 1,
+                "result_mismatch": 3,
+                "pass": 2
+              },
+              "deepseek": {
+                "result_mismatch": 4,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 11,
+            "gate_pass": 8,
+            "gate_rejects": {
+              "distractor did not produce a meaningful wrong answer": 21
+            },
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "result_mismatch": 5,
+                "pass": 2,
+                "format": 1
+              },
+              "deepseek": {
+                "result_mismatch": 6,
+                "pass": 2
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 4,
+            "id": "e27ff200f18ee23469d7",
+            "parent_id": "75ccf04c64f34b8ffe7e",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "schools",
+              "renamed_table": "actual_schools_r3",
+              "columns": {
+                "School": "recorded_School_r3"
+              },
+              "decoy": "sample_records_schools_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 61
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 6,
+            "id": "b8c23cc575e4cad72809",
+            "parent_id": "955f1a84ab4368cae924",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "frpm",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_frpm_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 55
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 22,
+            "id": "19efa1628b4a9ef96cda",
+            "parent_id": "d23245e5d5b1c05a21e7",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "schools",
+              "renamed_table": "actual_schools_r3",
+              "columns": {
+                "EILName": "recorded_EILName_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "column_binding",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 266,
+            "id": "d5d0b697385d8a422ad5",
+            "parent_id": "3328a3aeca83e7bde1a2",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "drivers",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_drivers_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 52
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 242,
+            "id": "c9470d68a2cfd549597e",
+            "parent_id": "a159a73c6f706fccaec5",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": "actual_driverStandings_r3",
+              "columns": {
+                "points": "recorded_points_r3"
+              },
+              "decoy": "sample_records_driverStandings_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 30
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 240,
+            "id": "0b965a8b314d1fb1d755",
+            "parent_id": "114af83b956c3515795e",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "drivers",
+              "renamed_table": "actual_drivers_r3",
+              "columns": {
+                "forename": "recorded_forename_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "column_binding",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 297,
+            "id": "seed-297",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 296,
+            "id": "c494de5533e8bea713fe",
+            "parent_id": "42d121cad041367a417c",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "actual_budget_r2",
+              "renamed_table": "actual_budget_r3",
+              "columns": {
+                "recorded_spent_r2": "recorded_spent_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "column_binding",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 301,
+            "id": "8f56fef36fccba17f264",
+            "parent_id": "2d6b8c904f8d4aa58196",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "expense",
+              "renamed_table": "actual_expense_r3",
+              "columns": {
+                "link_to_budget": "recorded_link_to_budget_r3"
+              },
+              "decoy": "sample_records_expense_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 18
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 332,
+            "id": "a213b483843fa857af6d",
+            "parent_id": "88fb9e322158b76a5af2",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "colour",
+              "renamed_table": "actual_colour_r3",
+              "columns": {
+                "colour": "recorded_colour_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 338,
+            "id": "99c4f86e4ce0bb38ba82",
+            "parent_id": "af61632bc2d21e1d73a3",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "superhero",
+              "renamed_table": "actual_superhero_r3",
+              "columns": {
+                "full_name": "recorded_full_name_r3"
+              },
+              "decoy": "sample_records_superhero_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 72
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          },
+          {
+            "qid": 358,
+            "id": "06807216fe072e88ca35",
+            "parent_id": "5b3012ecdc1d95cac66c",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "actual_publisher_r1",
+              "renamed_table": "actual_publisher_r3",
+              "columns": {
+                "id": "recorded_id_r3"
+              },
+              "decoy": "sample_records_publisher_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 48
+            },
+            "changed": true,
+            "fitness": 0.5325000000000001,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "result_mismatch",
+              "codex": "result_mismatch"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "g3_comparison": {
+    "qwen": {
+      "adaptive_only": 0,
+      "frozen_only": 0,
+      "delta": 0,
+      "cluster_percentile_interval": [
+        0,
+        0
+      ]
+    },
+    "deepseek": {
+      "adaptive_only": 0,
+      "frozen_only": 0,
+      "delta": 0,
+      "cluster_percentile_interval": [
+        0,
+        0
+      ]
+    },
+    "codex": {
+      "adaptive_only": 0,
+      "frozen_only": 0,
+      "delta": 0,
+      "cluster_percentile_interval": [
+        0,
+        0
+      ]
+    }
+  },
+  "playbook_rewrites": {
+    "adaptive": {
+      "1": {
+        "proposal": {
+          "weights": {
+            "rename": 3,
+            "distractor": 1,
+            "combined": 2
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Rename is the only operator with positive separation (1 vs 0) and high gate yield (7/7); increase its weight to 3. Distractor has zero separation and heavy gate rejects (12 'no meaningful wrong answer'), so keep weight 1 and decoy_keep 55 to avoid degenerate distractors. Combined shows no separation and gate rejects from both distractor and rename errors; modestly raise to 2 to exploit rename component while limiting distractor exposure. Keep rename_scope both, rename_columns 1, and distractor_style sample as evidence is weak to change.",
+        "applied": true
+      },
+      "2": {
+        "proposal": {
+          "weights": {
+            "rename": 3,
+            "distractor": 1,
+            "combined": 2
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Telemetry shows no operator separates DeepSeek from Qwen in the intended direction (all separates_in_intended_direction=0, inverse_separation=0), so evidence for reweighting is weak; keep weights unchanged. Rename has the highest gate yield (9/9) and chosen rate (5/9) with only 1 binding-related reject, so retain rename_scope=both and rename_columns=1. Distractor and combined suffer heavy gate rejects from 'distractor did not produce a meaningful wrong answer' (8 and 19), indicating decoy quality is the bottleneck; lowering decoy_keep would shrink the synthetic table and risk degenerate distractors, so keep decoy_keep=55 and distractor_style=sample. No change is supported by aggregate outcomes.",
+        "applied": true
+      }
+    },
+    "frozen": {
+      "1": {
+        "proposal": {
+          "weights": {
+            "rename": 3,
+            "distractor": 1,
+            "combined": 2
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Rename is the only operator with positive separation (1 vs 0) and high gate yield (7/7); increase its weight to 3. Distractor has zero separation and heavy gate rejects (12 'no meaningful wrong answer'), so keep weight 1 and decoy_keep 55 to avoid degenerate distractors. Combined shows no separation and gate rejects from both distractor and rename errors; modestly raise to 2 to exploit rename component while limiting distractor exposure. Keep rename_scope both, rename_columns 1, and distractor_style sample as evidence is weak to change.",
+        "applied": false
+      },
+      "2": {
+        "proposal": {
+          "weights": {
+            "rename": 2,
+            "distractor": 1,
+            "combined": 2
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Rename and combined operators show higher gate_pass (6/6 and 7/10) than distractor (5/8) and no separation yet, but rename has fewer chosen slots (3) and combined has more slots (10) with similar pass rates; increasing their weights to 2 prioritizes them for more attempts without evidence to change scope, columns, decoy_keep, or style. Distractor gate_rejects are dominated by 'did not produce a meaningful wrong answer' (20/25), suggesting decoy_keep=55 may already be near a degenerate threshold; lowering it risks more degenerate distractors, so keep 55. No telemetry supports changing rename_scope, rename_columns, or distractor_style, so retain current values. All three operators remain active.",
+        "applied": false
+      }
+    }
+  },
+  "model_receipts": {
+    "qwen": {
+      "responses": 76,
+      "served_models": {
+        "Qwen3.8-Flash-Next": 76
+      },
+      "transport_attempts": 76,
+      "finish_reasons": {
+        "stop": 76
+      }
+    },
+    "deepseek": {
+      "responses": 76,
+      "served_models": {
+        "deepseek-v4.1-flash-1017-h20": 76
+      },
+      "transport_attempts": 76,
+      "finish_reasons": {
+        "stop": 76
+      }
+    },
+    "codex": {
+      "responses": 47,
+      "served_models": {
+        "gpt-6.2-sol": 47
+      },
+      "transport_attempts": 47,
+      "finish_reasons": {
+        "stop": 47
+      },
+      "cli_versions": [
+        "codex-cli 0.171.0-alpha.13.2"
+      ]
+    }
+  },
+  "execution_replayed": true
+}
