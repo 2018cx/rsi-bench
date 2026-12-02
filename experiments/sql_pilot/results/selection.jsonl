@@ -1,0 +1,12 @@
+{"question_id": 4, "db_id": "california_schools", "difficulty": "simple", "ordered": true, "gold_changes_on_variant": true}
+{"question_id": 6, "db_id": "california_schools", "difficulty": "moderate", "ordered": false, "gold_changes_on_variant": false}
+{"question_id": 22, "db_id": "california_schools", "difficulty": "challenging", "ordered": false, "gold_changes_on_variant": true}
+{"question_id": 266, "db_id": "formula_1", "difficulty": "challenging", "ordered": true, "gold_changes_on_variant": true}
+{"question_id": 242, "db_id": "formula_1", "difficulty": "moderate", "ordered": false, "gold_changes_on_variant": false}
+{"question_id": 240, "db_id": "formula_1", "difficulty": "challenging", "ordered": false, "gold_changes_on_variant": true}
+{"question_id": 297, "db_id": "student_club", "difficulty": "simple", "ordered": false, "gold_changes_on_variant": false}
+{"question_id": 296, "db_id": "student_club", "difficulty": "moderate", "ordered": false, "gold_changes_on_variant": false}
+{"question_id": 301, "db_id": "student_club", "difficulty": "challenging", "ordered": false, "gold_changes_on_variant": true}
+{"question_id": 332, "db_id": "superhero", "difficulty": "moderate", "ordered": true, "gold_changes_on_variant": false}
+{"question_id": 338, "db_id": "superhero", "difficulty": "moderate", "ordered": true, "gold_changes_on_variant": true}
+{"question_id": 358, "db_id": "superhero", "difficulty": "challenging", "ordered": false, "gold_changes_on_variant": false}

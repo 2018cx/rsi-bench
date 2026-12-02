@@ -1,0 +1,112 @@
+{
+  "california_schools": {
+    "5": {
+      "deleted_rows": {
+        "frpm": 1936,
+        "satscores": 425
+      },
+      "original_fk_violations": 0
+    },
+    "17": {
+      "deleted_rows": {
+        "frpm": 1976,
+        "satscores": 450
+      },
+      "original_fk_violations": 0
+    },
+    "29": {
+      "deleted_rows": {
+        "frpm": 1998,
+        "satscores": 466
+      },
+      "original_fk_violations": 0
+    }
+  },
+  "formula_1": {
+    "5": {
+      "deleted_rows": {
+        "constructorResults": 2186,
+        "constructorStandings": 2403,
+        "driverStandings": 6213,
+        "lapTimes": 80269,
+        "pitStops": 1134,
+        "qualifying": 1388,
+        "results": 4621
+      },
+      "original_fk_violations": 779
+    },
+    "17": {
+      "deleted_rows": {
+        "constructorResults": 2244,
+        "constructorStandings": 2318,
+        "driverStandings": 6346,
+        "lapTimes": 80526,
+        "pitStops": 1175,
+        "qualifying": 1376,
+        "results": 4593
+      },
+      "original_fk_violations": 779
+    },
+    "29": {
+      "deleted_rows": {
+        "constructorResults": 2293,
+        "constructorStandings": 2389,
+        "driverStandings": 6324,
+        "lapTimes": 80274,
+        "pitStops": 1154,
+        "qualifying": 1381,
+        "results": 4598
+      },
+      "original_fk_violations": 779
+    }
+  },
+  "student_club": {
+    "5": {
+      "deleted_rows": {
+        "attendance": 71,
+        "expense": 9,
+        "income": 6
+      },
+      "original_fk_violations": 0
+    },
+    "17": {
+      "deleted_rows": {
+        "attendance": 61,
+        "expense": 7,
+        "income": 8
+      },
+      "original_fk_violations": 0
+    },
+    "29": {
+      "deleted_rows": {
+        "attendance": 74,
+        "expense": 8,
+        "income": 10
+      },
+      "original_fk_violations": 0
+    }
+  },
+  "superhero": {
+    "5": {
+      "deleted_rows": {
+        "hero_attribute": 766,
+        "hero_power": 1152
+      },
+      "original_fk_violations": 0
+    },
+    "17": {
+      "deleted_rows": {
+        "hero_attribute": 755,
+        "hero_power": 1189
+      },
+      "original_fk_violations": 0
+    },
+    "29": {
+      "deleted_rows": {
+        "hero_attribute": 743,
+        "hero_power": 1163
+      },
+      "original_fk_violations": 0
+    }
+  }
+}
