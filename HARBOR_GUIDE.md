@@ -133,3 +133,9 @@ Once two independent annotators complete copies of `blind_review_sheet.json` (wi
 ```
 
 For joint 2PL-IRT calibration (`fit_irt_2pl` with anchor-connectivity validation), Fisher Test Information Curves, Spearman $\rho$, Kendall $\tau$, and exact sign-flip randomization tests (`paired_bootstrap_ci`), import directly from `rsi_harbor.psychometrics`.
+
+---
+
+## 6. Per-Benchmark Runbook & Reporting Template
+
+See **[BENCHMARK_REPORT_TEMPLATE.md](BENCHMARK_REPORT_TEMPLATE.md)** for the copy-paste command checklist and standardized `REPORT.md` template every vertical owner fills in so all benchmark results merge directly into the main paper tables.

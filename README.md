@@ -159,6 +159,7 @@ For multi-domain, executable agent benchmarks (`BIRD-SQL`, stateful `tool_policy
 rsi-bench/
 ├── README.md                  # Quickstart, architecture & link to experiment blog
 ├── HARBOR_GUIDE.md            # Collaborator guide for Harbor-native vertical benchmark adapters
+├── BENCHMARK_REPORT_TEMPLATE.md # Per-benchmark runbook & standardized REPORT.md template
 ├── SPEC.md                    # Formal schema, 7-stage gate, and fitness specification
 ├── pyproject.toml             # Packaging & pytest configuration
 ├── rsi_harbor/                # Harbor-native v2 scaffold (Harbor task format, 5 arms, IRT, blind audit)
