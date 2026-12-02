@@ -1,6 +1,6 @@
 # RSI-Bench: Self-Evolving LLM Benchmarks via Dual-Loop Recursive Self-Improvement
 
-[![Offline Unit Tests](https://img.shields.io/badge/tests-113%20passed-brightgreen)](#verify-offline-installation)
+[![Offline Unit Tests](https://img.shields.io/badge/tests-112%20passed-brightgreen)](#verify-offline-installation)
 [![Seeds Validated](https://img.shields.io/badge/G0%20seeds-20%2F20%20validated-blue)](#verify-offline-installation)
 [![Blog](https://img.shields.io/badge/blog-EN%20%7C%20%E4%B8%AD%E6%96%87%20%7C%20Brief-orange)](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench)
 
@@ -78,7 +78,7 @@ chmod 600 .env
 Run the full offline unit test suite (including sandbox isolation, 7-stage harness-coupled gate, metrics, parser, and meta-evolver tests) and validate all 20 G0 seed tasks—no API calls required:
 
 ```bash
-.venv/bin/pytest -v tests/               # Expected: 113 passed
+.venv/bin/pytest -v tests/               # Expected: 112 passed
 .venv/bin/python seeds/validate_seeds.py # Expected: 20/20 seeds passed
 ```
 

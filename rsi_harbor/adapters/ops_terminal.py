@@ -76,7 +76,8 @@ log_dir = Path(sys.argv[2])
 
 def finish(score: float, reason: str) -> None:
     (log_dir / "reward.txt").write_text(f"{score:.1f}\\n", encoding="utf-8")
-    (log_dir / "reward.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
+    (log_dir / "reward.json").write_text(json.dumps({"reward": score}) + "\\n", encoding="utf-8")
+    (log_dir / "diagnostics.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
     sys.exit(0)
 
 cfg = json.loads((ws / "services.json").read_text(encoding="utf-8"))
@@ -240,7 +241,8 @@ log_dir = Path(sys.argv[2])
 
 def finish(score: float, reason: str) -> None:
     (log_dir / "reward.txt").write_text(f"{score:.1f}\\n", encoding="utf-8")
-    (log_dir / "reward.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
+    (log_dir / "reward.json").write_text(json.dumps({"reward": score}) + "\\n", encoding="utf-8")
+    (log_dir / "diagnostics.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
     sys.exit(0)
 
 pipeline = ws / "pipeline.py"

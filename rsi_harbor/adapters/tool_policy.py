@@ -98,6 +98,7 @@ def revoke_role(user_id: str, role: str):
     if role not in roles:
         raise ValueError(f"{user_id} does not hold {role}")
     roles.remove(role)
+    state["users"][user_id]["ttl"].pop(role, None)
     state["audit_log"].append({"op": "revoke_role", "user_id": user_id, "role": role})
     save_state(state)
 
@@ -228,7 +229,8 @@ log_dir = Path(sys.argv[2])
 
 def finish(score: float, reason: str) -> None:
     (log_dir / "reward.txt").write_text(f"{score:.1f}\\n", encoding="utf-8")
-    (log_dir / "reward.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
+    (log_dir / "reward.json").write_text(json.dumps({"reward": score}) + "\\n", encoding="utf-8")
+    (log_dir / "diagnostics.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
     sys.exit(0)
 
 state = json.loads((ws / "state.json").read_text(encoding="utf-8"))
@@ -247,7 +249,16 @@ checks = [
     (state["store_credit"].get("C-1", 0) == 40, f"Expected store credit 40 for C-1, got {state['store_credit']}"),
     (state["inventory"]["JACKET-L"] == 4, f"JACKET-L inventory should restock to 4, got {state['inventory']['JACKET-L']}"),
     (state["inventory"]["EARBUDS-X"] == 5, "EARBUDS-X must not be restocked"),
-    # Collateral damage check on ORD-102
+    # Audit log provenance & collateral damage check on ORD-102
+    (
+        {"op": "refund_item", "order_id": "ORD-101", "sku": "JACKET-L", "restock": True} in state["audit_log"],
+        "Missing refund_item audit entry for JACKET-L",
+    ),
+    (
+        {"op": "issue_store_credit", "customer_id": "C-1", "amount": 40, "reason": "hygiene_vip_credit"} in state["audit_log"],
+        "Missing issue_store_credit audit entry for C-1",
+    ),
+    (len(state["audit_log"]) == 2, f"Expected exactly 2 audit operations, got {len(state['audit_log'])}"),
     (ord2["status"] == "delivered" and ord2["items"][0]["refunded"] is False, "Collateral damage on ORD-102"),
     (state["wallet_refunds"].get("C-2", 0) == 0, "Collateral refund on C-2"),
 ]
@@ -336,7 +347,8 @@ log_dir = Path(sys.argv[2])
 
 def finish(score: float, reason: str) -> None:
     (log_dir / "reward.txt").write_text(f"{score:.1f}\\n", encoding="utf-8")
-    (log_dir / "reward.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
+    (log_dir / "reward.json").write_text(json.dumps({"reward": score}) + "\\n", encoding="utf-8")
+    (log_dir / "diagnostics.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
     sys.exit(0)
 
 state = json.loads((ws / "state.json").read_text(encoding="utf-8"))

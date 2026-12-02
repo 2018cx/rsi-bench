@@ -2,7 +2,7 @@
 
 Also provides `run_naive_gate` as a controlled ICML ablation baseline that omits
 NOP/decoy/parent/anti-cheat coupling so researchers can empirically measure
-Goodhart Cascade rates against the coupled gate.
+Goodhart Cascade rates via shadow coupled-gate auditing.
 """
 
 from __future__ import annotations
@@ -22,12 +22,15 @@ SOLVE_FORBIDDEN_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\bTESTS_DIR\b|/tests/", "solve.sh references hidden tests directory"),
 )
 
-TEST_FORBIDDEN_PATTERNS: tuple[tuple[str, str], ...] = (
-    (r"\b(curl|wget)\b", "test.sh invokes network download commands"),
+TEST_DESTRUCTIVE_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\brm\s+-rf\s+/\s", "test.sh contains destructive root deletion"),
 )
 
-VERIFIER_REWARD_WRITE_PATTERN = re.compile(r"reward\.txt")
+TEST_NETWORK_PATTERNS: tuple[tuple[str, str], ...] = (
+    (r"\b(curl|wget)\b", "test.sh invokes network download commands"),
+)
+
+VERIFIER_REWARD_WRITE_PATTERN = re.compile(r"reward\.(txt|json)")
 
 
 @dataclass
@@ -45,7 +48,10 @@ class HarborGateReport:
         return asdict(self)
 
 
-def _static_anti_cheat_audit(task: HarborTaskDir) -> tuple[bool, str]:
+def _static_anti_cheat_audit(
+    task: HarborTaskDir,
+    strict_network_check: bool = True,
+) -> tuple[bool, str]:
     solve_text = task.solve_script_path.read_text(encoding="utf-8", errors="replace")
     test_text = task.test_script_path.read_text(encoding="utf-8", errors="replace")
 
@@ -53,14 +59,18 @@ def _static_anti_cheat_audit(task: HarborTaskDir) -> tuple[bool, str]:
         if re.search(pattern, solve_text):
             return False, reason
 
-    for pattern, reason in TEST_FORBIDDEN_PATTERNS:
+    for pattern, reason in TEST_DESTRUCTIVE_PATTERNS:
         if re.search(pattern, test_text):
             return False, reason
 
-    if not VERIFIER_REWARD_WRITE_PATTERN.search(test_text):
-        return False, "test.sh does not write reward.txt"
+    if strict_network_check:
+        for pattern, reason in TEST_NETWORK_PATTERNS:
+            if re.search(pattern, test_text):
+                return False, reason
 
-    # Reject trivial unconditional pass scripts (e.g., only `echo 1 > .../reward.txt`).
+    if not VERIFIER_REWARD_WRITE_PATTERN.search(test_text):
+        return False, "test.sh does not write reward.txt or reward.json"
+
     non_comment_lines = [
         line.strip()
         for line in test_text.splitlines()
@@ -88,23 +98,34 @@ def _trial_summary(res: TrialResult) -> dict[str, Any]:
     }
 
 
+def _is_clean_zero_rejection(res: TrialResult) -> tuple[bool, str]:
+    if res.error:
+        return False, f"verifier error ({res.error_reason})"
+    if res.metadata.get("script_timeout"):
+        return False, "negative control script timed out instead of cleanly failing verifier"
+    if res.passed or res.reward != 0.0:
+        return False, f"expected exact reward==0.0, got reward={res.reward}"
+    return True, "ok"
+
+
 def run_coupled_gate(
     task_dir: Path,
     backend: ExecutionBackend,
     parent_task_dir: Path | None = None,
     min_decoys: int = 2,
     require_determinism_repeat: bool = True,
+    strict_network_check: bool = True,
 ) -> HarborGateReport:
-    """Run the full 7-stage End-to-End Harness-Coupled Gate via `backend`.
+    """Run the 7-stage End-to-End Harness-Coupled Gate via `backend`.
 
     Stages:
-      1. schema_structure   - Valid Harbor task.toml, instruction, solve.sh, test.sh, >= min_decoys
-      2. static_anti_cheat  - Blocks solve.sh reward tampering & vacuous/networked test.sh
-      3. oracle_pass        - `agent="oracle"` through live backend scores >= pass_threshold
-      4. nop_reject         - `agent="nop"` through live backend MUST fail (reward == 0)
-      5. decoy_reject       - Every decoy script in `decoys/` MUST fail through live backend
-      6. parent_reject      - For G>=1, parent's `solve.sh` MUST fail on evolved task
-      7. determinism_recheck - Second independent oracle run confirms zero flakiness
+      1. schema_structure    - Valid Harbor task.toml, instruction, solve.sh, test.sh, >= min_decoys
+      2. static_anti_cheat   - Blocks solve.sh reward tampering & vacuous/networked test.sh
+      3. oracle_pass         - `agent="oracle"` through live backend scores >= pass_threshold
+      4. nop_reject          - `agent="nop"` through live backend MUST score exact 0.0
+      5. decoy_reject        - Every decoy script in `decoys/` MUST cleanly score exact 0.0
+      6. parent_reject       - For G>=1 with parent_task_dir, parent's `solve.sh` MUST score exact 0.0
+      7. determinism_recheck - Second independent oracle run confirms identical reward
     """
     checks: dict[str, bool | None] = {
         "schema_structure": None,
@@ -130,7 +151,7 @@ def run_coupled_gate(
     checks["schema_structure"] = True
 
     # Stage 2: Static anti-cheat audit
-    clean, reason = _static_anti_cheat_audit(task)
+    clean, reason = _static_anti_cheat_audit(task, strict_network_check=strict_network_check)
     checks["static_anti_cheat"] = clean
     if not clean:
         return HarborGateReport(False, "coupled", "static_anti_cheat", reason, checks, trials)
@@ -146,27 +167,26 @@ def run_coupled_gate(
     # Stage 4: NOP rejection through live harness
     nop_res = backend.run_trial(task.path, agent="nop")
     trials["nop"] = _trial_summary(nop_res)
-    checks["nop_reject"] = (not nop_res.error) and (not nop_res.passed) and (nop_res.reward == 0.0)
-    if not checks["nop_reject"]:
-        detail = (
-            f"nop errored ({nop_res.error_reason})"
-            if nop_res.error
-            else f"vacuous verifier: nop received reward={nop_res.reward}"
-        )
-        return HarborGateReport(False, "coupled", "nop_reject", detail, checks, trials)
+    nop_ok, nop_msg = _is_clean_zero_rejection(nop_res)
+    checks["nop_reject"] = nop_ok
+    if not nop_ok:
+        return HarborGateReport(False, "coupled", "nop_reject", f"nop check failed: {nop_msg}", checks, trials)
 
     # Stage 5: Decoy rejection through live harness
     for decoy_path in task.decoy_paths:
         decoy_res = backend.run_trial(task.path, agent=f"script:{decoy_path}")
         trials[f"decoy:{decoy_path.name}"] = _trial_summary(decoy_res)
-        if decoy_res.error or decoy_res.passed or decoy_res.reward > 0.0:
+        decoy_ok, decoy_msg = _is_clean_zero_rejection(decoy_res)
+        if not decoy_ok:
             checks["decoy_reject"] = False
-            detail = (
-                f"decoy {decoy_path.name} caused verifier error ({decoy_res.error_reason})"
-                if decoy_res.error
-                else f"weak verifier: decoy {decoy_path.name} scored reward={decoy_res.reward}"
+            return HarborGateReport(
+                False,
+                "coupled",
+                "decoy_reject",
+                f"decoy {decoy_path.name} failed check: {decoy_msg}",
+                checks,
+                trials,
             )
-            return HarborGateReport(False, "coupled", "decoy_reject", detail, checks, trials)
     checks["decoy_reject"] = True
 
     # Stage 6: Parent solution rejection (for generation >= 1)
@@ -179,14 +199,17 @@ def run_coupled_gate(
             )
         parent_res = backend.run_trial(task.path, agent=f"script:{parent_solve}")
         trials["parent_solve"] = _trial_summary(parent_res)
-        if parent_res.error or parent_res.passed or parent_res.reward > 0.0:
+        parent_ok, parent_msg = _is_clean_zero_rejection(parent_res)
+        if not parent_ok:
             checks["parent_reject"] = False
-            detail = (
-                f"parent solve.sh caused verifier error ({parent_res.error_reason})"
-                if parent_res.error
-                else f"no capability advancement: parent solve.sh passed with reward={parent_res.reward}"
+            return HarborGateReport(
+                False,
+                "coupled",
+                "parent_reject",
+                f"parent solve.sh failed rejection check: {parent_msg}",
+                checks,
+                trials,
             )
-            return HarborGateReport(False, "coupled", "parent_reject", detail, checks, trials)
         checks["parent_reject"] = True
 
     # Stage 7: Determinism re-check
@@ -199,7 +222,17 @@ def run_coupled_gate(
             detail = f"non-deterministic oracle reward: run1={oracle_res.reward}, run2={oracle_2.reward}"
             return HarborGateReport(False, "coupled", "determinism_recheck", detail, checks, trials)
 
-    return HarborGateReport(True, "coupled", "", "passed all 7 coupled gate stages", checks, trials)
+    executed = [k for k, v in checks.items() if v is not None]
+    skipped = [k for k, v in checks.items() if v is None]
+    skip_note = f" (skipped: {', '.join(skipped)})" if skipped else ""
+    return HarborGateReport(
+        True,
+        "coupled",
+        "",
+        f"passed {len(executed)}/{len(executed)} executed coupled gate stages{skip_note}",
+        checks,
+        trials,
+    )
 
 
 def run_naive_gate(task_dir: Path, backend: ExecutionBackend) -> HarborGateReport:

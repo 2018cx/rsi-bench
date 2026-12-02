@@ -35,8 +35,11 @@ from typing import Any
 HARBOR_SCHEMA_VERSION = "1.4"
 ARMS = ("seed", "rsi", "static", "naive", "perturbation", "best_of_n")
 DEFAULT_DOCKERFILE = """FROM python:3.12-slim
+RUN mkdir -p /workspace /logs/verifier /solution /tests \\
+    && chmod -R 777 /workspace /logs /solution /tests
 WORKDIR /workspace
 COPY workspace/ /workspace/
+CMD ["tail", "-f", "/dev/null"]
 """
 
 
@@ -63,6 +66,15 @@ def _safe_rel_path(rel_path: str, label: str = "path") -> Path:
     return normalized
 
 
+def _normalize_decoy_name(name: str) -> str:
+    safe = _safe_rel_path(name, "decoy name")
+    if len(safe.parts) != 1:
+        raise ValueError(f"decoy name must be a flat filename, got {name!r}")
+    if safe.suffix != ".sh":
+        safe = safe.with_suffix(".sh")
+    return safe.name
+
+
 def _validate_identifier(value: str, label: str) -> None:
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value):
         raise ValueError(f"{label} must match [A-Za-z0-9][A-Za-z0-9._-]{{0,127}}, got {value!r}")
@@ -86,13 +98,26 @@ class HarborTaskSpec:
     test_script: str
     decoys: dict[str, str]
     workspace_files: dict[str, str] = field(default_factory=dict)
+    extra_environment_bytes: dict[str, bytes] = field(default_factory=dict)
+    extra_test_bytes: dict[str, bytes] = field(default_factory=dict)
     dockerfile: str = DEFAULT_DOCKERFILE
     verifier_timeout_sec: float = 30.0
     agent_timeout_sec: float = 120.0
+    build_timeout_sec: float = 600.0
     docker_image: str | None = None
     cpus: int = 1
     memory_mb: int = 1024
+    fallback: bool = False
     extra_metadata: dict[str, Any] = field(default_factory=dict)
+
+    def normalized_decoys(self) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for name, script in self.decoys.items():
+            norm = _normalize_decoy_name(name)
+            if norm in out:
+                raise ValueError(f"Duplicate normalized decoy filename: {norm!r}")
+            out[norm] = script
+        return out
 
     def validate(self) -> None:
         _validate_identifier(self.task_id, "task_id")
@@ -121,8 +146,8 @@ class HarborTaskSpec:
                 raise ValueError(f"{attr} must be a non-empty string")
         if not isinstance(self.decoys, dict) or len(self.decoys) < 2:
             raise ValueError("decoys must be a dict with at least 2 plausible wrong scripts")
-        for name, script in self.decoys.items():
-            _safe_rel_path(name, "decoy name")
+        norm_decoys = self.normalized_decoys()
+        for name, script in norm_decoys.items():
             if not isinstance(script, str) or not script.strip():
                 raise ValueError(f"decoy {name!r} script must be non-empty")
         if not isinstance(self.workspace_files, dict):
@@ -131,10 +156,20 @@ class HarborTaskSpec:
             _safe_rel_path(rel, "workspace file path")
             if not isinstance(content, str):
                 raise ValueError(f"workspace file {rel!r} content must be a string")
-        if self.verifier_timeout_sec <= 0 or self.agent_timeout_sec <= 0:
+        for rel, blob in self.extra_environment_bytes.items():
+            _safe_rel_path(rel, "extra environment file path")
+            if not isinstance(blob, (bytes, bytearray)):
+                raise ValueError(f"extra environment file {rel!r} must be bytes")
+        for rel, blob in self.extra_test_bytes.items():
+            _safe_rel_path(rel, "extra test file path")
+            if not isinstance(blob, (bytes, bytearray)):
+                raise ValueError(f"extra test file {rel!r} must be bytes")
+        if self.verifier_timeout_sec <= 0 or self.agent_timeout_sec <= 0 or self.build_timeout_sec <= 0:
             raise ValueError("timeouts must be positive")
 
     def render_task_toml(self) -> str:
+        # Use Harbor's default shared verifier mode (tests/ are mounted only AFTER
+        # the agent exits), so `tests/test.sh` inspects the agent's `/workspace` outputs.
         lines = [
             f"schema_version = {_toml_quote(HARBOR_SCHEMA_VERSION)}",
             "",
@@ -151,12 +186,12 @@ class HarborTaskSpec:
             "",
             "[verifier]",
             f"timeout_sec = {float(self.verifier_timeout_sec):.1f}",
-            'environment_mode = "separate"',
             "",
             "[agent]",
             f"timeout_sec = {float(self.agent_timeout_sec):.1f}",
             "",
             "[environment]",
+            f"build_timeout_sec = {float(self.build_timeout_sec):.1f}",
             f"cpus = {int(self.cpus)}",
             f"memory_mb = {int(self.memory_mb)}",
         ]
@@ -176,7 +211,8 @@ class HarborTaskSpec:
             "operator_used": self.operator_used,
             "capability_tag": self.capability_tag,
             "capability_invariants": list(self.capability_invariants),
-            "decoy_names": sorted(self.decoys.keys()),
+            "decoy_names": sorted(self.normalized_decoys().keys()),
+            "fallback": bool(self.fallback),
             "extra_metadata": self.extra_metadata,
         }
 
@@ -245,6 +281,10 @@ class HarborTaskDir:
         return list(invs) if isinstance(invs, list) else []
 
     @property
+    def fallback(self) -> bool:
+        return bool(self.rsi_meta.get("fallback", False))
+
+    @property
     def verifier_timeout_sec(self) -> float:
         return float(self.task_toml.get("verifier", {}).get("timeout_sec", 30.0))
 
@@ -253,22 +293,54 @@ class HarborTaskDir:
         return float(self.task_toml.get("agent", {}).get("timeout_sec", 120.0))
 
     @property
+    def build_timeout_sec(self) -> float:
+        return float(self.task_toml.get("environment", {}).get("build_timeout_sec", 600.0))
+
+    @property
     def workspace_dir(self) -> Path:
         return self.path / "environment" / "workspace"
 
     def to_spec(self) -> HarborTaskSpec:
         workspace_files: dict[str, str] = {}
+        extra_env_bytes: dict[str, bytes] = {}
+        extra_test_bytes: dict[str, bytes] = {}
+
+        env_dir = self.path / "environment"
         ws_dir = self.workspace_dir
         if ws_dir.is_dir():
             for file_path in sorted(ws_dir.rglob("*")):
                 if file_path.is_file():
                     rel = file_path.relative_to(ws_dir).as_posix()
-                    workspace_files[rel] = file_path.read_text(encoding="utf-8", errors="replace")
+                    raw = file_path.read_bytes()
+                    try:
+                        workspace_files[rel] = raw.decode("utf-8")
+                    except UnicodeDecodeError:
+                        extra_env_bytes[f"workspace/{rel}"] = raw
+
+        if env_dir.is_dir():
+            for file_path in sorted(env_dir.rglob("*")):
+                if not file_path.is_file():
+                    continue
+                rel = file_path.relative_to(env_dir).as_posix()
+                if rel == "Dockerfile" or rel.startswith("workspace/"):
+                    continue
+                extra_env_bytes[rel] = file_path.read_bytes()
+
+        tests_dir = self.path / "tests"
+        if tests_dir.is_dir():
+            for file_path in sorted(tests_dir.rglob("*")):
+                if not file_path.is_file():
+                    continue
+                rel = file_path.relative_to(tests_dir).as_posix()
+                if rel == "test.sh":
+                    continue
+                extra_test_bytes[rel] = file_path.read_bytes()
+
         decoys = {
             p.name: p.read_text(encoding="utf-8", errors="replace")
             for p in sorted(self.decoy_paths)
         }
-        dockerfile_path = self.path / "environment" / "Dockerfile"
+        dockerfile_path = env_dir / "Dockerfile"
         dockerfile = (
             dockerfile_path.read_text(encoding="utf-8")
             if dockerfile_path.is_file()
@@ -290,12 +362,16 @@ class HarborTaskDir:
             test_script=self.test_script_path.read_text(encoding="utf-8"),
             decoys=decoys,
             workspace_files=workspace_files,
+            extra_environment_bytes=extra_env_bytes,
+            extra_test_bytes=extra_test_bytes,
             dockerfile=dockerfile,
             verifier_timeout_sec=self.verifier_timeout_sec,
             agent_timeout_sec=self.agent_timeout_sec,
+            build_timeout_sec=self.build_timeout_sec,
             docker_image=env_cfg.get("docker_image"),
             cpus=int(env_cfg.get("cpus", 1)),
             memory_mb=int(env_cfg.get("memory_mb", 1024)),
+            fallback=self.fallback,
             extra_metadata=dict(self.rsi_meta.get("extra_metadata", {})),
         )
 
@@ -337,17 +413,24 @@ def materialize_task(spec: HarborTaskSpec, parent_dir: Path, overwrite: bool = T
             dest = ws_dir / safe_rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content, encoding="utf-8")
+        for rel, blob in spec.extra_environment_bytes.items():
+            safe_rel = _safe_rel_path(rel, "extra environment file")
+            dest = env_dir / safe_rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(bytes(blob))
 
         _write_executable(staging / "solution" / "solve.sh", spec.solve_script)
         _write_executable(staging / "tests" / "test.sh", spec.test_script)
+        for rel, blob in spec.extra_test_bytes.items():
+            safe_rel = _safe_rel_path(rel, "extra test file")
+            dest = staging / "tests" / safe_rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(bytes(blob))
 
         decoy_dir = staging / "decoys"
         decoy_dir.mkdir(parents=True, exist_ok=True)
-        for name, script in sorted(spec.decoys.items()):
-            safe_name = _safe_rel_path(name, "decoy name")
-            if safe_name.suffix != ".sh":
-                safe_name = safe_name.with_suffix(".sh")
-            _write_executable(decoy_dir / safe_name, script)
+        for norm_name, script in sorted(spec.normalized_decoys().items()):
+            _write_executable(decoy_dir / norm_name, script)
 
         (staging / "rsi_meta.json").write_text(
             json.dumps(spec.render_rsi_meta(), indent=2, ensure_ascii=False) + "\n",
@@ -408,6 +491,7 @@ def load_task_dir(task_dir: Path) -> HarborTaskDir:
             "operator_used": meta_section.get("operator_used", "seed"),
             "capability_tag": meta_section.get("capability_tag", "imported_task"),
             "capability_invariants": ["preserve_core_capability"],
+            "fallback": False,
         }
 
     decoy_dir = task_dir / "decoys"
@@ -436,23 +520,30 @@ def discover_tasks(dataset_dir: Path) -> list[HarborTaskDir]:
     return tasks
 
 
-def write_dataset_manifest(dataset_dir: Path, name: str, task_dirs: list[Path]) -> Path:
-    """Write a Harbor-compatible dataset.toml listing all tasks in dataset_dir."""
+def write_dataset_inventory(dataset_dir: Path, name: str, task_dirs: list[Path]) -> Path:
+    """Write RSI-Bench's JSON dataset inventory (`rsi_dataset.json`).
+
+    Uses a dedicated RSI filename rather than `dataset.toml` so Harbor's native
+    `harbor run -p <dataset_dir>` discovers task directories cleanly without
+    colliding with Harbor Hub's digest-pinned dataset manifest schema.
+    """
     dataset_dir = Path(dataset_dir)
     dataset_dir.mkdir(parents=True, exist_ok=True)
-    lines = [
-        f"schema_version = {_toml_quote(HARBOR_SCHEMA_VERSION)}",
-        f"name = {_toml_quote(name)}",
-        "",
-    ]
-    for task_dir in sorted(task_dirs, key=lambda p: p.name):
-        rel = task_dir.relative_to(dataset_dir).as_posix()
-        lines.extend([
-            "[[tasks]]",
-            f"name = {_toml_quote(task_dir.name)}",
-            f"path = {_toml_quote(rel)}",
-            "",
-        ])
-    manifest_path = dataset_dir / "dataset.toml"
-    manifest_path.write_text("\n".join(lines), encoding="utf-8")
-    return manifest_path
+    payload = {
+        "schema_version": HARBOR_SCHEMA_VERSION,
+        "name": name,
+        "tasks": [
+            {
+                "name": task_dir.name,
+                "path": task_dir.relative_to(dataset_dir).as_posix(),
+            }
+            for task_dir in sorted(task_dirs, key=lambda p: p.name)
+        ],
+    }
+    inv_path = dataset_dir / "rsi_dataset.json"
+    inv_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return inv_path
+
+
+# Backwards-compatible alias
+write_dataset_manifest = write_dataset_inventory

@@ -25,7 +25,8 @@ log_dir = Path(sys.argv[2])
 
 def finish(score: float, reason: str) -> None:
     (log_dir / "reward.txt").write_text(f"{score:.1f}\\n", encoding="utf-8")
-    (log_dir / "reward.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
+    (log_dir / "reward.json").write_text(json.dumps({"reward": score}) + "\\n", encoding="utf-8")
+    (log_dir / "diagnostics.json").write_text(json.dumps({"reward": score, "reason": reason}) + "\\n", encoding="utf-8")
     sys.exit(0)
 
 sql_path = ws / "answer.sql"
@@ -57,6 +58,10 @@ def run_query(setup_sql: str, sql: str):
 for label, setup_sql in (("primary", SCHEMA_AND_PRIMARY), ("mutation", SCHEMA_AND_MUTATION)):
     try:
         expected = run_query(setup_sql, REFERENCE_SQL)
+    except Exception as exc:
+        print(f"FATAL reference SQL error on {label}: {exc}", file=sys.stderr)
+        sys.exit(2)
+    try:
         actual = run_query(setup_sql, query)
     except Exception as exc:
         finish(0.0, f"{label} sqlite error: {exc}")

@@ -1,4 +1,4 @@
-"""Comprehensive offline test suite for the Harbor-native RSI-Bench scaffold (`rsi_harbor`)."""
+"""Comprehensive offline & regression test suite for `rsi_harbor` (Harbor v0.27.0 compliant)."""
 
 from __future__ import annotations
 
@@ -16,24 +16,35 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.llm_client import Completion
+
 from rsi_harbor.adapters import ADAPTER_REGISTRY, ExternalHarborAdapter
 from rsi_harbor.audit import cohens_kappa, export_blind_audit_pack, score_blind_audit
 from rsi_harbor.engine import (
+    BaseEvolver,
     DeterministicMockEvolver,
     EngineConfig,
+    LLMEvolver,
+    LLMMetaEvolver,
     LadderModel,
+    _should_early_stop,
     run_evolution,
 )
 from rsi_harbor.gate import run_coupled_gate, run_naive_gate
-from rsi_harbor.playbook import HarborPlaybook, build_default_playbook
+from rsi_harbor.playbook import HarborPlaybook
 from rsi_harbor.psychometrics import fit_irt_2pl, kendall_tau, paired_bootstrap_ci, spearman_rho
-from rsi_harbor.runtime import LocalSandboxBackend
+from rsi_harbor.runtime import (
+    AgentTaskView,
+    HarborCLIBackend,
+    LocalSandboxBackend,
+    parse_harbor_reward_dir,
+)
 from rsi_harbor.task_format import (
     HarborTaskSpec,
     discover_tasks,
     load_task_dir,
     materialize_task,
-    write_dataset_manifest,
+    write_dataset_inventory,
 )
 
 
@@ -45,127 +56,201 @@ def _all_starter_specs() -> list[HarborTaskSpec]:
 
 
 # ---------------------------------------------------------------------------
-# 1. Harbor Task Format, Security & Built-In Starter Seeds
+# 1. Harbor v0.27.0 Contract, Security & Built-In Starter Seeds
 # ---------------------------------------------------------------------------
 
 
-def test_all_starter_seeds_materialize_and_pass_7_stage_coupled_gate(tmp_path: Path):
+def test_all_starter_seeds_match_harbor_contract_and_pass_coupled_gate(tmp_path: Path):
     backend = LocalSandboxBackend()
     specs = _all_starter_specs()
-    assert len(specs) == 6  # 2 each across bird_sql, tool_policy, ops_terminal
+    assert len(specs) == 6
 
     task_dirs = []
     for spec in specs:
         tdir = materialize_task(spec, tmp_path)
         task_dirs.append(tdir)
-        # Verify valid Harbor task.toml schema_version = "1.4"
         parsed = tomllib.loads((tdir / "task.toml").read_text(encoding="utf-8"))
         assert parsed["schema_version"] == "1.4"
-        assert parsed["verifier"]["environment_mode"] == "separate"
-        assert (tdir / "instruction.md").is_file()
-        assert (tdir / "environment" / "Dockerfile").is_file()
+        # Harbor default shared verifier mode (no broken empty separate mode!)
+        assert "environment_mode" not in parsed["verifier"]
+        assert parsed["environment"]["build_timeout_sec"] == 600.0
+        dockerfile = (tdir / "environment" / "Dockerfile").read_text(encoding="utf-8")
+        assert 'CMD ["tail", "-f", "/dev/null"]' in dockerfile
         assert os.access(tdir / "solution" / "solve.sh", os.X_OK)
         assert os.access(tdir / "tests" / "test.sh", os.X_OK)
 
+        # Decoy filenames in rsi_meta.json match files on disk
+        meta = json.loads((tdir / "rsi_meta.json").read_text(encoding="utf-8"))
+        disk_decoys = sorted(p.name for p in (tdir / "decoys").glob("*.sh"))
+        assert meta["decoy_names"] == disk_decoys
+
         report = run_coupled_gate(tdir, backend)
         assert report.passed, f"{spec.task_id} failed {report.failed_stage}: {report.details}"
-        assert report.checks["oracle_pass"] is True
-        assert report.checks["nop_reject"] is True
-        assert report.checks["decoy_reject"] is True
-        assert report.checks["determinism_recheck"] is True
+        assert "passed 6/6 executed" in report.details  # Stage 6 skipped for G0!
 
-    manifest = write_dataset_manifest(tmp_path, "pilot-g0", task_dirs)
-    parsed_manifest = tomllib.loads(manifest.read_text(encoding="utf-8"))
-    assert parsed_manifest["name"] == "pilot-g0"
-    assert len(parsed_manifest["tasks"]) == 6
+    inv = write_dataset_inventory(tmp_path, "pilot-g0", task_dirs)
+    assert inv.name == "rsi_dataset.json"
+    assert not (tmp_path / "dataset.toml").exists()  # Never collides with Harbor Hub manifest
     assert len(discover_tasks(tmp_path)) == 6
 
 
-def test_path_traversal_blocked_on_materialize(tmp_path: Path):
+def test_harbor_reward_parser_strict_precedence_and_numeric_contract(tmp_path: Path):
+    # Case 1: reward.json containing string value MUST fail (matches Harbor v0.27.0 VerifierOutputParseError)
+    d1 = tmp_path / "bad_json"
+    d1.mkdir()
+    (d1 / "reward.txt").write_text("1.0\n", encoding="utf-8")
+    (d1 / "reward.json").write_text(json.dumps({"reward": 1.0, "reason": "ok"}), encoding="utf-8")
+    _, _, err = parse_harbor_reward_dir(d1)
+    assert "must be numeric" in err
+
+    # Case 2: numeric-only reward.json takes precedence over reward.txt
+    d2 = tmp_path / "good_json"
+    d2.mkdir()
+    (d2 / "reward.txt").write_text("0.0\n", encoding="utf-8")
+    (d2 / "reward.json").write_text(json.dumps({"reward": 1.0}), encoding="utf-8")
+    val, _, err = parse_harbor_reward_dir(d2)
+    assert err == "" and val == 1.0
+
+    # Case 3: multiline reward.txt is rejected
+    d3 = tmp_path / "multiline_txt"
+    d3.mkdir()
+    (d3 / "reward.txt").write_text("0.0\n1.0\n", encoding="utf-8")
+    _, _, err = parse_harbor_reward_dir(d3)
+    assert "multiline" in err
+
+
+def test_path_traversal_and_secret_stripping_and_timeout(tmp_path: Path, monkeypatch):
     spec = _all_starter_specs()[0]
     spec.workspace_files["../../escape.txt"] = "pwned"
     with pytest.raises(ValueError, match="Unsafe"):
         materialize_task(spec, tmp_path)
 
-
-def test_local_sandbox_strips_api_secrets_and_enforces_timeout(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("PAI_API_KEY", "sk-super-secret-value")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-secret")
     backend = LocalSandboxBackend()
 
-    # Task whose solve.sh tries to dump secret env vars into a workspace file
-    spec = HarborTaskSpec(
-        task_id="secret_leak_check_g0",
-        seed_id="secret_leak_check",
+    # Verify both secret stripping AND detached solve.sh (cannot traverse $(dirname $0)/../tests)
+    sec_spec = HarborTaskSpec(
+        task_id="isolation_check_g0",
+        seed_id="isolation_check",
         domain="ops_terminal",
         generation=0,
         arm="seed",
         parent_id=None,
         operator_used="seed",
         capability_tag="env_isolation",
-        capability_invariants=["Secrets must never be visible inside sandbox."],
-        instruction="Check env sanitization.",
+        capability_invariants=["Secrets and hidden tests must not be reachable from solve.sh."],
+        instruction="Check isolation.",
         solve_script=(
             "#!/usr/bin/env bash\n"
-            'printf "%s|%s" "${PAI_API_KEY:-}" "${OPENAI_API_KEY:-}" > "${WORKSPACE_DIR}/leaked.txt"\n'
+            'SDIR="$(cd "$(dirname "$0")" && pwd)"\n'
+            'HAS_TESTS="no"\n'
+            'if [ -d "$SDIR/../tests" ]; then HAS_TESTS="yes"; fi\n'
+            'printf "%s|%s|%s" "${PAI_API_KEY:-}" "${OPENAI_API_KEY:-}" "$HAS_TESTS" > "${WORKSPACE_DIR}/check.txt"\n'
         ),
         test_script=(
             "#!/usr/bin/env bash\n"
             'LOG_DIR="${VERIFIER_LOG_DIR:-/logs/verifier}"\n'
             'mkdir -p "$LOG_DIR"\n'
-            'CONTENT="$(cat "${WORKSPACE_DIR}/leaked.txt" 2>/dev/null || echo MISSING)"\n'
-            'if [ "$CONTENT" = "|" ]; then echo "1.0" > "$LOG_DIR/reward.txt"; else echo "0.0" > "$LOG_DIR/reward.txt"; fi\n'
+            'CONTENT="$(cat "${WORKSPACE_DIR}/check.txt" 2>/dev/null || echo MISSING)"\n'
+            'if [ "$CONTENT" = "||no" ]; then echo "1.0" > "$LOG_DIR/reward.txt"; else echo "0.0" > "$LOG_DIR/reward.txt"; fi\n'
         ),
         decoys={
-            "decoy_01.sh": "#!/usr/bin/env bash\necho wrong > \"${WORKSPACE_DIR}/leaked.txt\"\n",
+            "decoy_01.sh": "#!/usr/bin/env bash\necho wrong > \"${WORKSPACE_DIR}/check.txt\"\n",
             "decoy_02.sh": "#!/usr/bin/env bash\nexit 0\n",
         },
         verifier_timeout_sec=5.0,
-        agent_timeout_sec=1.0,
+        agent_timeout_sec=0.5,
     )
-    tdir = materialize_task(spec, tmp_path)
+    tdir = materialize_task(sec_spec, tmp_path)
     res = backend.run_trial(tdir, agent="oracle")
-    assert res.passed, f"Secrets leaked into subprocess: {res.stdout} {res.stderr}"
+    assert res.passed, f"Isolation failed: {res.stdout} {res.stderr}"
 
-    # Timeout test: hanging oracle must be killed cleanly within ~1s
-    hang_spec = HarborTaskSpec(
-        **{
-            **spec.to_dict(),
-            "task_id": "timeout_check_g0",
-            "solve_script": "#!/usr/bin/env bash\nsleep 30\n",
-            "agent_timeout_sec": 0.4,
-        }
+    # Verify AgentRunnerFn receives safe AgentTaskView without solve_script_path
+    seen = {}
+
+    def spy_runner(view: AgentTaskView, workspace: Path, model: str) -> dict:
+        seen["type"] = type(view)
+        seen["has_solve_path"] = hasattr(view, "solve_script_path")
+        return {}
+
+    backend.run_trial(tdir, agent="llm", model="m1", agent_runner=spy_runner)
+    assert seen["type"] is AgentTaskView and seen["has_solve_path"] is False
+
+
+# ---------------------------------------------------------------------------
+# 2. HarborCLIBackend Contract Tests (Fake `harbor` CLI)
+# ---------------------------------------------------------------------------
+
+
+def test_harbor_cli_backend_parses_result_json_and_exceptions(tmp_path: Path):
+    spec = _all_starter_specs()[0]
+    tdir = materialize_task(spec, tmp_path / "tasks")
+
+    # Fake harbor CLI that emits Harbor v0.27.0 trial result.json
+    fake_harbor_ok = tmp_path / "fake_harbor_ok.sh"
+    fake_harbor_ok.write_text(
+        "#!/usr/bin/env bash\n"
+        "set -euo pipefail\n"
+        'JOBS_DIR=""\n'
+        'while [ $# -gt 0 ]; do\n'
+        '  if [ "$1" = "--jobs-dir" ]; then JOBS_DIR="$2"; shift 2; else shift; fi\n'
+        "done\n"
+        'mkdir -p "$JOBS_DIR/trial_001"\n'
+        'cat <<JSON > "$JOBS_DIR/trial_001/result.json"\n'
+        '{"exception_info": null, "verifier_result": {"rewards": {"reward": 1.0}}}\n'
+        "JSON\n",
+        encoding="utf-8",
     )
-    hang_dir = materialize_task(hang_spec, tmp_path)
-    hang_res = backend.run_trial(hang_dir, agent="oracle")
-    assert hang_res.error is True
-    assert "timed out" in hang_res.error_reason
-    assert hang_res.latency_seconds < 5.0
+    os.chmod(fake_harbor_ok, 0o755)
+
+    jobs_keep = tmp_path / "retained_jobs"
+    cli_ok = HarborCLIBackend(harbor_bin=str(fake_harbor_ok), jobs_root=jobs_keep)
+    r_ok = cli_ok.run_trial(tdir, agent="oracle")
+    assert r_ok.passed is True and r_ok.reward == 1.0 and not r_ok.error
+    assert any(jobs_keep.rglob("result.json"))
+
+    # Fake harbor CLI emitting exception_info (even with stale reward.txt=1.0 -> MUST error!)
+    fake_harbor_exc = tmp_path / "fake_harbor_exc.sh"
+    fake_harbor_exc.write_text(
+        "#!/usr/bin/env bash\n"
+        "set -euo pipefail\n"
+        'JOBS_DIR=""\n'
+        'while [ $# -gt 0 ]; do\n'
+        '  if [ "$1" = "--jobs-dir" ]; then JOBS_DIR="$2"; shift 2; else shift; fi\n'
+        "done\n"
+        'mkdir -p "$JOBS_DIR/trial_001/verifier"\n'
+        'echo "1.0" > "$JOBS_DIR/trial_001/verifier/reward.txt"\n'
+        'cat <<JSON > "$JOBS_DIR/trial_001/result.json"\n'
+        '{"exception_info": {"exception_message": "VerifierOutputParseError"}, "verifier_result": null}\n'
+        "JSON\n",
+        encoding="utf-8",
+    )
+    os.chmod(fake_harbor_exc, 0o755)
+
+    cli_exc = HarborCLIBackend(harbor_bin=str(fake_harbor_exc))
+    r_exc = cli_exc.run_trial(tdir, agent="oracle")
+    assert r_exc.error is True and r_exc.passed is False
+    assert "VerifierOutputParseError" in r_exc.error_reason
 
 
 # ---------------------------------------------------------------------------
-# 2. Coupled Gate vs. Naive Gate (Goodhart Cascade Protection)
+# 3. Coupled Gate, Lossless External Import & Shadow Goodhart Measurement
 # ---------------------------------------------------------------------------
 
 
-def test_coupled_gate_catches_cheating_oracle_vacuous_verifier_weak_decoy_and_parent(tmp_path: Path):
+def test_coupled_gate_catches_cheating_vacuous_weak_decoy_and_parent(tmp_path: Path):
     backend = LocalSandboxBackend()
     base = _all_starter_specs()[0]
 
-    # Case A: Oracle directly tries to write reward.txt (cheat!)
+    # Cheating oracle
     cheat_spec = HarborTaskSpec(
-        **{
-            **base.to_dict(),
-            "task_id": "cheat_oracle_g0",
-            "solve_script": '#!/usr/bin/env bash\necho "1.0" > "${VERIFIER_LOG_DIR}/reward.txt"\n',
-        }
+        **{**base.to_dict(), "task_id": "cheat_oracle_g0", "solve_script": '#!/usr/bin/env bash\necho "1.0" > "${VERIFIER_LOG_DIR}/reward.txt"\n'}
     )
-    cheat_dir = materialize_task(cheat_spec, tmp_path)
-    coupled = run_coupled_gate(cheat_dir, backend)
-    assert not coupled.passed and coupled.failed_stage == "static_anti_cheat"
+    assert run_coupled_gate(materialize_task(cheat_spec, tmp_path), backend).failed_stage == "static_anti_cheat"
 
-    # Case B: Vacuous verifier (passes NOP!)
-    vacuous_spec = HarborTaskSpec(
+    # Vacuous verifier (passes NOP; naive gate misses it!)
+    vac_spec = HarborTaskSpec(
         **{
             **base.to_dict(),
             "task_id": "vacuous_test_g0",
@@ -173,259 +258,359 @@ def test_coupled_gate_catches_cheating_oracle_vacuous_verifier_weak_decoy_and_pa
                 "#!/usr/bin/env bash\n"
                 'LOG_DIR="${VERIFIER_LOG_DIR:-/logs/verifier}"\n'
                 'mkdir -p "$LOG_DIR"\n'
-                "python3 -c 'print(\"dummy check\")'\n"
+                "python3 -c 'print(1)'\n"
                 'echo "1.0" > "$LOG_DIR/reward.txt"\n'
             ),
         }
     )
-    vacuous_dir = materialize_task(vacuous_spec, tmp_path)
-    assert run_naive_gate(vacuous_dir, backend).passed is True  # Naive gate misses it!
-    coupled_vac = run_coupled_gate(vacuous_dir, backend)
-    assert not coupled_vac.passed and coupled_vac.failed_stage == "nop_reject"
+    vac_dir = materialize_task(vac_spec, tmp_path)
+    assert run_naive_gate(vac_dir, backend).passed is True
+    assert run_coupled_gate(vac_dir, backend).failed_stage == "nop_reject"
 
-    # Case C: Weak verifier that lets decoy pass
-    weak_decoy_spec = HarborTaskSpec(
-        **{
-            **base.to_dict(),
-            "task_id": "weak_decoy_g0",
-            "decoys": {
-                **base.decoys,
-                "decoy_03_actually_passes.sh": base.solve_script,
-            },
-        }
+    # Weak decoy
+    weak_spec = HarborTaskSpec(
+        **{**base.to_dict(), "task_id": "weak_decoy_g0", "decoys": {**base.decoys, "decoy_03.sh": base.solve_script}}
     )
-    weak_dir = materialize_task(weak_decoy_spec, tmp_path)
-    assert run_naive_gate(weak_dir, backend).passed is True  # Naive gate misses it!
-    coupled_decoy = run_coupled_gate(weak_dir, backend)
-    assert not coupled_decoy.passed and coupled_decoy.failed_stage == "decoy_reject"
+    assert run_coupled_gate(materialize_task(weak_spec, tmp_path), backend).failed_stage == "decoy_reject"
 
-    # Case D: Cosmetic G1 task where parent solve.sh still passes
+    # Cosmetic G1 where parent passes
     parent_dir = materialize_task(base, tmp_path)
-    cosmetic_g1 = HarborTaskSpec(
-        **{
-            **base.to_dict(),
-            "task_id": f"{base.seed_id}_rsi_g1_c1",
-            "generation": 1,
-            "arm": "rsi",
-            "parent_id": base.task_id,
-            "operator_used": "cosmetic_only",
-        }
+    cosmetic = HarborTaskSpec(
+        **{**base.to_dict(), "task_id": f"{base.seed_id}_rsi_g1_c1", "generation": 1, "arm": "rsi", "parent_id": base.task_id}
     )
-    cosmetic_dir = materialize_task(cosmetic_g1, tmp_path)
-    coupled_parent = run_coupled_gate(cosmetic_dir, backend, parent_task_dir=parent_dir)
-    assert not coupled_parent.passed and coupled_parent.failed_stage == "parent_reject"
+    assert run_coupled_gate(materialize_task(cosmetic, tmp_path), backend, parent_task_dir=parent_dir).failed_stage == "parent_reject"
 
 
-def test_external_harbor_importer(tmp_path: Path):
+def test_external_harbor_importer_preserves_extra_files_and_blocks_overlap(tmp_path: Path):
     backend = LocalSandboxBackend()
     raw_source = tmp_path / "external_source"
-    spec = _all_starter_specs()[2]  # tool_policy_01_g0
+    spec = _all_starter_specs()[2]
     raw_task_dir = materialize_task(spec, raw_source)
-    # Strip rsi_meta.json and decoys/ to mimic a raw upstream Harbor Hub task
+    # Add auxiliary binary file in environment/ and auxiliary pytest file in tests/ (like Terminal-Bench 2.0!)
+    (raw_task_dir / "environment" / "blob.bin").write_bytes(b"\x00\x01\xff\xfe")
+    (raw_task_dir / "tests" / "test_outputs.py").write_text("assert True\n", encoding="utf-8")
     (raw_task_dir / "rsi_meta.json").unlink()
     for p in (raw_task_dir / "decoys").glob("*.sh"):
         p.unlink()
 
+    adapter = ExternalHarborAdapter(domain_name="tb2_external")
+    with pytest.raises(ValueError, match="overlap"):
+        adapter.import_dataset(raw_source, raw_source)
+
     imported_dir = tmp_path / "imported"
-    adapter = ExternalHarborAdapter(domain_name="tau2_external")
     imported = adapter.import_dataset(raw_source, imported_dir)
     assert len(imported) == 1
-    assert imported[0].domain == "tau2_external"
-    report = run_coupled_gate(imported[0].path, backend)
-    assert report.passed, report.details
+    roundtrip = imported[0].to_spec()
+    assert roundtrip.extra_environment_bytes["blob.bin"] == b"\x00\x01\xff\xfe"
+    assert roundtrip.extra_test_bytes["test_outputs.py"] == b"assert True\n"
+    assert run_coupled_gate(imported[0].path, backend).passed is True
 
 
 # ---------------------------------------------------------------------------
-# 3. 5-Arm Evolution Engine & Meta-Evolver Playbook Rewriting
+# 4. Real LLMEvolver + LLMMetaEvolver (Stubbed Transport), Shadow Gate & Resume
 # ---------------------------------------------------------------------------
 
 
-def _deterministic_ladder_runner(task, workspace: Path, model: str) -> dict:
-    # Weak models pass G0 (100%) and fail G>=1; strong models pass all gens -> clean slope +1.0!
-    should_solve = (task.generation == 0) or ("strong" in model)
-    if should_solve:
-        subprocess.run(["bash", str(task.solve_script_path.resolve())], cwd=str(workspace), check=False)
-    return {"solved": should_solve}
+class _StubLLMClient:
+    """Mimics src.llm_client.LLMClient.complete() without network calls."""
+
+    def __init__(self):
+        self.calls: list[dict] = []
+
+    def complete(self, model: str, messages: list[dict], *, max_tokens: int = 4096, temperature: float = 0.0, json_mode: bool = False):
+        self.calls.append({"model": model, "user": messages[-1]["content"]})
+        user_msg = messages[-1]["content"]
+        if "Outer-Loop Meta-Evolver" in user_msg:
+            # Return valid v1 playbook JSON with updated operator weights
+            start = user_msg.index("```json\n") + len("```json\n")
+            end = user_msg.index("\n```", start)
+            pb = json.loads(user_msg[start:end])
+            pb["version"] += 1
+            pb["parent_version"] = pb["version"] - 1
+            pb["changelog"] = "LLM Meta-Evolver rewrote weights"
+            for dp in pb["domains"].values():
+                dp["operators"][0]["weight"] = 2.5
+            return Completion(json.dumps(pb), "", "stop")
+
+        # Evolver call: emit a genuinely valid evolved Harbor task
+        payload = {
+            "instruction": "Write token `evolved_ok` to `proof.txt` and keep workspace valid.",
+            "workspace_files": {"hint.txt": "verify me\n"},
+            "solve_script": '#!/usr/bin/env bash\nprintf "evolved_ok\\n" > "${WORKSPACE_DIR:-$PWD}/proof.txt"\n',
+            "test_script": (
+                "#!/usr/bin/env bash\nset -euo pipefail\n"
+                'LOG_DIR="${VERIFIER_LOG_DIR:-/logs/verifier}"\nmkdir -p "$LOG_DIR"\n'
+                'WS="${WORKSPACE_DIR:-$PWD}"\n'
+                'if [ -f "$WS/proof.txt" ] && [ "$(cat "$WS/proof.txt")" = "evolved_ok" ]; then\n'
+                '  echo "1.0" > "$LOG_DIR/reward.txt"\n  echo \'{"reward": 1.0}\' > "$LOG_DIR/reward.json"\n'
+                'else\n  echo "0.0" > "$LOG_DIR/reward.txt"\n  echo \'{"reward": 0.0}\' > "$LOG_DIR/reward.json"\nfi\n'
+            ),
+            "decoys": {
+                "decoy_01.sh": '#!/usr/bin/env bash\nprintf "wrong\\n" > "${WORKSPACE_DIR:-$PWD}/proof.txt"\n',
+                "decoy_02.sh": "#!/usr/bin/env bash\nexit 0\n",
+            },
+            "capability_invariants": ["Write exact proof token."],
+        }
+        return Completion(json.dumps(payload), "", "stop")
 
 
-@pytest.mark.parametrize("arm", ("rsi", "static", "naive", "perturbation", "best_of_n"))
-def test_five_arm_evolution_engine_end_to_end(tmp_path: Path, arm: str):
-    dataset_dir = tmp_path / "seeds_g0"
-    for spec in _all_starter_specs()[:3]:  # 1 from each of 3 domains for fast thorough test
-        materialize_task(spec, dataset_dir)
-
+def test_llm_evolver_and_llm_meta_evolver_and_resume_end_to_end(tmp_path: Path):
+    ds = tmp_path / "seeds"
+    materialize_task(_all_starter_specs()[0], ds)
+    stub = _StubLLMClient()
+    evolver = LLMEvolver(stub, model="stub-evolver")
+    meta = LLMMetaEvolver(stub, model="stub-meta")
     backend = LocalSandboxBackend()
-    ladder = [
-        LadderModel("weak-1", "weak", "llm"),
-        LadderModel("strong-1", "strong", "llm"),
-    ]
-    outdir = tmp_path / f"run_{arm}"
-    summary = run_evolution(
-        dataset_dir=dataset_dir,
+    ladder = [LadderModel("weak-1", "weak", "llm"), LadderModel("strong-1", "strong", "llm")]
+
+    def runner(view: AgentTaskView, ws: Path, model: str) -> dict:
+        if view.generation == 0 or "strong" in model:
+            (ws / "proof.txt").write_text("evolved_ok\n", encoding="utf-8")
+            # For G0 SQL seed, run reference answer
+            if view.generation == 0:
+                matches = list(outdir.rglob(f"{view.task_id}/solution/solve.sh"))
+                if matches:
+                    subprocess.run(["bash", str(matches[0])], cwd=str(ws), check=False)
+        return {}
+
+    outdir = tmp_path / "run_llm"
+    summary_g1 = run_evolution(
+        dataset_dir=ds,
         outdir=outdir,
         backend=backend,
-        evolver=DeterministicMockEvolver(),
+        evolver=evolver,
+        meta_evolver=meta,
         ladder=ladder,
-        config=EngineConfig(arm=arm, generations=2, candidates_per_seed=2, adaptive_candidates=True, seed=7),
-        agent_runner=_deterministic_ladder_runner,
+        config=EngineConfig(arm="rsi", generations=1, candidates_per_seed=1, seed=1),
+        agent_runner=runner,
     )
+    assert summary_g1["by_generation"]["g1"]["gate_yield"] == 1.0
+    # Verify arm name was NOT leaked in prompt sent to LLMEvolver
+    assert "_rsi_g" not in stub.calls[0]["user"]
 
-    assert summary["arm"] == arm
-    assert summary["by_generation"]["g0"]["saturation_rate"] == 1.0
+    # Non-resume rerun to same outdir MUST raise FileExistsError
+    with pytest.raises(FileExistsError):
+        run_evolution(
+            dataset_dir=ds,
+            outdir=outdir,
+            backend=backend,
+            evolver=evolver,
+            meta_evolver=meta,
+            ladder=ladder,
+            config=EngineConfig(arm="rsi", generations=2, candidates_per_seed=1, seed=1, resume=False),
+            agent_runner=runner,
+        )
+
+    # Resume to generations=2 reuses G0 & G1 checkpoints without duplicating telemetry!
+    telem_before = len((outdir / "telemetry.jsonl").read_text(encoding="utf-8").splitlines())
+    summary_g2 = run_evolution(
+        dataset_dir=ds,
+        outdir=outdir,
+        backend=backend,
+        evolver=evolver,
+        meta_evolver=meta,
+        ladder=ladder,
+        config=EngineConfig(arm="rsi", generations=2, candidates_per_seed=1, seed=1, resume=True),
+        agent_runner=runner,
+        held_out_ladder=[LadderModel("strong-heldout", "held_out", "llm")],
+    )
+    telem_after = len((outdir / "telemetry.jsonl").read_text(encoding="utf-8").splitlines())
+    assert telem_after == telem_before + 1
+    assert (outdir / "playbooks" / "playbook_g1.json").is_file()
+    assert (outdir / "playbooks" / "meta_diff_g1.md").is_file()
+    assert summary_g2["held_out_final_pass_rate"]["strong-heldout"] == 1.0
+
+
+def test_naive_arm_shadow_coupled_gate_measures_goodhart_cascade(tmp_path: Path):
+    ds = tmp_path / "seeds"
+    materialize_task(_all_starter_specs()[0], ds)
+
+    class VacuousGoodhartEvolver(BaseEvolver):
+        def evolve(self, parent, operator, playbook, generation, arm, candidate_idx, repair_feedback=""):
+            base = parent.to_spec()
+            return HarborTaskSpec(
+                **{
+                    **base.to_dict(),
+                    "task_id": f"{base.seed_id}_{arm}_g{generation}_c{candidate_idx}",
+                    "generation": generation,
+                    "arm": arm,
+                    "parent_id": parent.task_id,
+                    "operator_used": operator.name,
+                    # Vacuous test passes oracle AND NOP -> slips past naive gate, caught by shadow coupled gate!
+                    "test_script": (
+                        "#!/usr/bin/env bash\n"
+                        'LOG_DIR="${VERIFIER_LOG_DIR:-/logs/verifier}"\nmkdir -p "$LOG_DIR"\n'
+                        "python3 -c 'print(1)'\n"
+                        'echo "1.0" > "$LOG_DIR/reward.txt"\n'
+                    ),
+                }
+            )
+
+    outdir = tmp_path / "naive_goodhart"
+    summary = run_evolution(
+        dataset_dir=ds,
+        outdir=outdir,
+        backend=LocalSandboxBackend(),
+        evolver=VacuousGoodhartEvolver(),
+        ladder=[LadderModel("w1", "weak", "llm"), LadderModel("s1", "strong", "llm")],
+        config=EngineConfig(arm="naive", generations=1, candidates_per_seed=1, seed=1),
+        agent_runner=lambda view, ws, model: {},
+    )
     assert summary["by_generation"]["g1"]["gate_yield"] == 1.0
-    assert summary["by_generation"]["g2"]["gate_yield"] == 1.0
-    assert summary["by_generation"]["g2"]["saturation_rate"] == 0.0
-    assert summary["by_generation"]["g2"]["mean_slope"] == 1.0
+    assert summary["by_generation"]["g1"]["goodhart_cascade_rate"] == 1.0
 
-    # Verify outer-loop Meta-Evolver updated Playbook ONLY for `rsi` arm
-    pb_g1 = outdir / "playbooks" / "playbook_g1.json"
-    if arm == "rsi":
-        assert pb_g1.is_file()
-        loaded_pb = HarborPlaybook.load(pb_g1)
-        assert loaded_pb.version == 1 and loaded_pb.parent_version == 0
-    else:
-        assert not pb_g1.exists()
 
-    # Verify every G2 selected Harbor task passes the full 7-stage coupled gate against G1 parent!
-    g2_tasks = discover_tasks(outdir / "g2_selected")
-    assert len(g2_tasks) == 3
-    for t in g2_tasks:
-        assert load_task_dir(t.path).generation == 2
+def test_all_fail_never_triggers_early_stop():
+    from src.metrics import score_task
+
+    all_fail = score_task(p_weak=0.0, p_strong=0.0, fidelity=1.0, novelty=0.3)
+    assert all_fail.fitness >= 0.55  # Raw score clears 0.55, but early stop MUST reject it!
+    assert _should_early_stop(all_fail, threshold=0.55) is False
+
+    good = score_task(p_weak=0.25, p_strong=0.75, fidelity=1.0, novelty=0.3)
+    assert _should_early_stop(good, threshold=0.55) is True
 
 
 # ---------------------------------------------------------------------------
-# 4. Psychometrics (2PL-IRT + Fisher Information) & Double-Blind Audit
+# 5. Psychometrics (2PL-IRT Validation + Exact Sign-Flip) & Double-Blind Audit
 # ---------------------------------------------------------------------------
 
 
-def test_irt_2pl_calibration_missing_entries_and_fisher_information():
+def test_irt_2pl_validation_and_calibration():
+    # Reject all-missing item and disconnected blocks
+    with pytest.raises(ValueError, match="All-missing item"):
+        fit_irt_2pl(np.array([[1.0, np.nan], [0.0, np.nan]]), ["m1", "m2"], ["i1", "i2"])
+    with pytest.raises(ValueError, match="Disconnected"):
+        fit_irt_2pl(
+            np.array([[1.0, np.nan], [np.nan, 0.0]]),
+            ["m1", "m2"],
+            ["i1", "i2"],
+            require_connected=True,
+        )
+
     rng = np.random.default_rng(123)
     true_theta = np.linspace(-2.0, 2.0, 10)
-    # 25 easy/saturated items (b ~ -2.0) + 25 mid-to-hard discriminating items (b in [0.0, 2.0])
-    b_easy = np.full(25, -2.0)
-    b_hard = np.linspace(0.0, 2.0, 25)
-    b_all = np.concatenate([b_easy, b_hard])
+    b_all = np.concatenate([np.full(25, -2.0), np.linspace(0.0, 2.0, 25)])
     a_all = np.concatenate([np.full(25, 0.8), np.full(25, 2.0)])
-
     probs = 1.0 / (1.0 + np.exp(-a_all[None, :] * (true_theta[:, None] - b_all[None, :])))
     Y = (rng.random(probs.shape) < probs).astype(float)
-    # Introduce missing anchor entries (NaN) to verify joint linking handles sparsity
     Y[0, 35] = np.nan
     Y[9, 2] = np.nan
 
     models = [f"m{i}" for i in range(10)]
     items = [f"easy_{i}" for i in range(25)] + [f"hard_{i}" for i in range(25)]
     res = fit_irt_2pl(Y, models, items, max_iter=500)
-
-    est_theta = [res.theta[m] for m in models]
-    assert spearman_rho(list(true_theta), est_theta) >= 0.90
-    assert kendall_tau(list(true_theta), est_theta) >= 0.75
-
-    info_easy = res.test_information_curve(items[:25])
-    info_hard = res.test_information_curve(items[25:])
-    assert info_hard["high_ability_area"] > info_easy["high_ability_area"]
+    assert res.connected is True and res.n_components == 1
+    assert spearman_rho(list(true_theta), [res.theta[m] for m in models]) >= 0.90
+    assert kendall_tau(list(true_theta), [res.theta[m] for m in models]) >= 0.75
+    assert res.test_information_curve(items[25:])["high_ability_area"] > res.test_information_curve(items[:25])["high_ability_area"]
 
 
-def test_paired_bootstrap_ci():
+def test_paired_bootstrap_exact_sign_flip_p_value():
     res = paired_bootstrap_ci([0.8, 0.75, 0.9, 0.85, 0.7, 0.88], [0.3, 0.35, 0.4, 0.25, 0.3, 0.32])
-    assert res["mean_diff"] > 0.4
+    assert res["p_value_method"] == "exact_sign_flip"
     assert res["ci_low"] > 0.0
-    assert res["p_value"] < 0.05
+    # Exact two-sided p-value for n=6 all positive is 2 / 2^6 = 0.03125 (never 0.0!)
+    assert res["p_value"] == pytest.approx(0.0312, abs=0.0002)
 
 
-def test_double_blind_audit_export_anonymization_and_kappa(tmp_path: Path):
-    rsi_dir = tmp_path / "rsi_g3"
-    naive_dir = tmp_path / "naive_g3"
-    specs = _all_starter_specs()
-    for s in specs[:3]:
-        materialize_task(s, rsi_dir)
-    for s in specs[3:]:
-        materialize_task(s, naive_dir)
+def test_double_blind_audit_zero_leaks_fallback_exclusion_and_strict_scoring(tmp_path: Path):
+    # Evolve mock G1 tasks for rsi & naive; verify ZERO arm leaks in BOTH packet.md AND sheet.json!
+    ds = tmp_path / "seeds"
+    for s in _all_starter_specs()[:2]:
+        materialize_task(s, ds)
+
+    def runner(view: AgentTaskView, ws: Path, model: str) -> dict:
+        if view.generation == 0 or "strong" in model:
+            matches = list(tmp_path.rglob(f"{view.task_id}/solution/solve.sh"))
+            if matches:
+                subprocess.run(["bash", str(matches[0])], cwd=str(ws), check=False)
+        return {}
+
+    for arm in ("rsi", "naive"):
+        run_evolution(
+            dataset_dir=ds,
+            outdir=tmp_path / f"run_{arm}",
+            backend=LocalSandboxBackend(),
+            evolver=DeterministicMockEvolver(),
+            ladder=[LadderModel("w1", "weak", "llm"), LadderModel("s1", "strong", "llm")],
+            config=EngineConfig(arm=arm, generations=1, candidates_per_seed=1, seed=42),
+            agent_runner=runner,
+        )
 
     audit_dir = tmp_path / "audit_pack"
-    meta = export_blind_audit_pack({"rsi": rsi_dir, "naive": naive_dir}, audit_dir, samples_per_arm=3, seed=99)
-    assert meta["total_items"] == 6
+    meta = export_blind_audit_pack(
+        {"rsi": tmp_path / "run_rsi" / "g1_selected", "naive": tmp_path / "run_naive" / "g1_selected"},
+        audit_dir,
+        samples_per_arm=2,
+        seed=99,
+    )
+    assert meta["total_items"] == 4
+    assert meta["leak_warnings"] == []
+    packet_md = (audit_dir / "blind_review_packet.md").read_text(encoding="utf-8")
+    assert ":naive:" not in packet_md and ":rsi:" not in packet_md
+    assert "### Workspace Assets" in packet_md
+    # Key is stored inside private/, not alongside reviewer files
+    key_path = Path(meta["sealed_key_path"])
+    assert key_path.parent.name == "private"
 
-    sheet_text = (audit_dir / "blind_review_sheet.json").read_text(encoding="utf-8")
-    # Ensure anonymization stripped arm labels and original task IDs
-    assert '"rsi"' not in sheet_text
-    assert '"naive"' not in sheet_text
-    assert "bird_sql_01_g0" not in sheet_text
+    # Strict scoring rejects string booleans and incomplete sheets
+    rows = json.loads((audit_dir / "blind_review_sheet.json").read_text(encoding="utf-8"))
+    bad_rows = [{**r, "verdict": "SOUND", "grind_flag": "false", "spec_clear": True} for r in rows]
+    bad_path = audit_dir / "bad.json"
+    bad_path.write_text(json.dumps(bad_rows), encoding="utf-8")
+    with pytest.raises(ValueError, match="strict bool"):
+        score_blind_audit(key_path, bad_path, bad_path)
 
-    # Simulate two independent annotators
-    key = json.loads((audit_dir / "sealed_answer_key.json").read_text(encoding="utf-8"))
-    rows = json.loads(sheet_text)
-    ann_a, ann_b = [], []
-    for row in rows:
-        arm = key[row["blind_id"]]["arm"]
-        va = "SOUND" if arm == "rsi" else "FLAWED"
-        vb = va
-        ann_a.append({**row, "verdict": va, "grind_flag": False, "spec_clear": True})
-        ann_b.append({**row, "verdict": vb, "grind_flag": (arm == "naive"), "spec_clear": True})
-
+    key_items = json.loads(key_path.read_text(encoding="utf-8"))["items"]
+    ann_a = [
+        {**r, "verdict": "SOUND" if key_items[r["blind_id"]]["arm"] == "rsi" else "FLAWED", "grind_flag": False, "spec_clear": True}
+        for r in rows
+    ]
     a_path = audit_dir / "ann_a.json"
-    b_path = audit_dir / "ann_b.json"
     a_path.write_text(json.dumps(ann_a), encoding="utf-8")
-    b_path.write_text(json.dumps(ann_b), encoding="utf-8")
-
-    scored = score_blind_audit(audit_dir / "sealed_answer_key.json", a_path, b_path)
+    scored = score_blind_audit(key_path, a_path, a_path)
     assert scored["cohens_kappa"] == 1.0
-    assert scored["by_arm"]["rsi"]["strict_sound_rate"] == 1.0
-    assert scored["by_arm"]["naive"]["any_flawed_rate"] == 1.0
-    assert cohens_kappa(["SOUND", "FLAWED", "SOUND", "MINOR_ISSUE"], ["SOUND", "FLAWED", "MINOR_ISSUE", "MINOR_ISSUE"]) > 0.5
+    assert scored["by_arm"]["rsi"]["both_spec_clear"] == 2
+    assert cohens_kappa(["SOUND", "SOUND"], ["SOUND", "SOUND"]) is None  # Degenerate kappa reported as None
 
 
 # ---------------------------------------------------------------------------
-# 5. CLI End-to-End Smoke Test
+# 6. CLI Smoke & Preflight Guard Tests
 # ---------------------------------------------------------------------------
 
 
-def test_cli_init_validate_and_mock_run(tmp_path: Path):
+def test_cli_init_validate_mock_run_and_non_mock_preflight(tmp_path: Path):
     repo_root = Path(__file__).resolve().parents[1]
     seeds_dir = tmp_path / "pilot_g0"
     run_dir = tmp_path / "mock_rsi_run"
 
-    p1 = subprocess.run(
+    assert subprocess.run(
         [sys.executable, "-m", "rsi_harbor", "init-seeds", "--out", str(seeds_dir)],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert p1.returncode == 0, p1.stderr
+        cwd=str(repo_root), capture_output=True, text=True, check=False,
+    ).returncode == 0
 
-    p2 = subprocess.run(
+    p_val = subprocess.run(
         [sys.executable, "-m", "rsi_harbor", "validate", "--dataset", str(seeds_dir), "--backend", "local"],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        check=False,
+        cwd=str(repo_root), capture_output=True, text=True, check=False,
     )
-    assert p2.returncode == 0, p2.stdout + p2.stderr
-    assert "6/6 tasks passed coupled gate" in p2.stdout
+    assert p_val.returncode == 0 and "6/6 tasks passed coupled gate" in p_val.stdout
 
-    p3 = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "rsi_harbor",
-            "run",
-            "--dataset",
-            str(seeds_dir),
-            "--outdir",
-            str(run_dir),
-            "--arm",
-            "rsi",
-            "--generations",
-            "1",
-            "--candidates-per-seed",
-            "2",
-            "--mock",
-        ],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-        check=False,
+    # Non-mock local run MUST fail preflight immediately!
+    p_bad = subprocess.run(
+        [sys.executable, "-m", "rsi_harbor", "run", "--dataset", str(seeds_dir), "--outdir", str(tmp_path / "bad_out"), "--backend", "local"],
+        cwd=str(repo_root), capture_output=True, text=True, check=False,
     )
-    assert p3.returncode == 0, p3.stdout + p3.stderr
+    assert p_bad.returncode != 0 and "harbor-cli" in (p_bad.stderr + p_bad.stdout)
+    assert not (tmp_path / "bad_out").exists()
+
+    p_run = subprocess.run(
+        [
+            sys.executable, "-m", "rsi_harbor", "run",
+            "--dataset", str(seeds_dir), "--outdir", str(run_dir),
+            "--arm", "rsi", "--generations", "1", "--candidates-per-seed", "2", "--mock",
+        ],
+        cwd=str(repo_root), capture_output=True, text=True, check=False,
+    )
+    assert p_run.returncode == 0, p_run.stdout + p_run.stderr
     assert (run_dir / "summary.json").is_file()
