@@ -1,6 +1,6 @@
 # RSI-Bench: Self-Evolving LLM Benchmarks via Dual-Loop Recursive Self-Improvement
 
-[![Offline Unit Tests](https://img.shields.io/badge/tests-99%20passed-brightgreen)](#verify-offline-installation)
+[![Offline Unit Tests](https://img.shields.io/badge/tests-113%20passed-brightgreen)](#verify-offline-installation)
 [![Seeds Validated](https://img.shields.io/badge/G0%20seeds-20%2F20%20validated-blue)](#verify-offline-installation)
 [![Blog](https://img.shields.io/badge/blog-EN%20%7C%20%E4%B8%AD%E6%96%87%20%7C%20Brief-orange)](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench)
 
@@ -78,7 +78,7 @@ chmod 600 .env
 Run the full offline unit test suite (including sandbox isolation, 7-stage harness-coupled gate, metrics, parser, and meta-evolver tests) and validate all 20 G0 seed tasks—no API calls required:
 
 ```bash
-.venv/bin/pytest -v tests/               # Expected: 99 passed
+.venv/bin/pytest -v tests/               # Expected: 113 passed
 .venv/bin/python seeds/validate_seeds.py # Expected: 20/20 seeds passed
 ```
 
@@ -136,19 +136,48 @@ Run the full offline unit test suite (including sandbox isolation, 7-stage harne
 
 ---
 
+## Harbor-Native Agent Benchmark Scaffold (`rsi_harbor/`)
+
+For multi-domain, executable agent benchmarks (`BIRD-SQL`, stateful `tool_policy` / $\tau^2$-bench / BFCL, `ops_terminal` / `Terminal-Bench`), see **[HARBOR_GUIDE.md](HARBOR_GUIDE.md)**. Every evolved task is materialized as a standard `harbor-framework/harbor` (`schema_version = "1.4"`) directory runnable with both `harbor run` (Docker/Daytona/Modal) and our zero-Docker `LocalSandboxBackend`:
+
+```bash
+# Materialize built-in starter Harbor seeds (bird_sql, tool_policy, ops_terminal)
+.venv/bin/python -m rsi_harbor init-seeds --out runs/pilot_g0
+
+# Validate all tasks with the 7-stage End-to-End Harness-Coupled Gate
+.venv/bin/python -m rsi_harbor validate --dataset runs/pilot_g0 --backend local
+
+# Offline dry-run of the 5-arm evolution engine (rsi / static / naive / perturbation / best_of_n)
+.venv/bin/python -m rsi_harbor run --dataset runs/pilot_g0 --outdir runs/pilot_mock --arm rsi --generations 2 --mock
+```
+
+---
+
 ## Repository Layout
 
 ```text
 rsi-bench/
 ├── README.md                  # Quickstart, architecture & link to experiment blog
+├── HARBOR_GUIDE.md            # Collaborator guide for Harbor-native vertical benchmark adapters
 ├── SPEC.md                    # Formal schema, 7-stage gate, and fitness specification
+├── pyproject.toml             # Packaging & pytest configuration
+├── rsi_harbor/                # Harbor-native v2 scaffold (Harbor task format, 5 arms, IRT, blind audit)
+│   ├── task_format.py         # Harbor schema_version="1.4" task.toml/solve.sh/test.sh serializer & validator
+│   ├── runtime.py             # Dual ExecutionBackend: LocalSandboxBackend (zero-Docker) & HarborCLIBackend
+│   ├── gate.py                # 7-stage End-to-End Harness-Coupled Gate + NaiveGate ablation baseline
+│   ├── playbook.py            # Domain-extensible Evolution Playbook
+│   ├── engine.py              # 5-arm evolution loop (rsi, static, naive, perturbation, best_of_n)
+│   ├── psychometrics.py       # 2PL-IRT joint calibration, Fisher Information, Spearman/Kendall, bootstrap CI
+│   ├── audit.py               # Double-blind human audit pack exporter & Cohen's kappa scorer
+│   ├── cli.py                 # `python -m rsi_harbor` CLI entrypoint
+│   └── adapters/              # Pluggable benchmark verticals (bird_sql, tool_policy, ops_terminal, harbor_import)
 ├── seeds/
 │   ├── seeds_g0.json          # 20 validated G0 seed tasks (5 per track)
 │   └── validate_seeds.py      # Offline schema + verifier gate check for seeds
 ├── playbooks/
 │   ├── playbook_g0.json       # Initial G0 playbook (exp_v1)
 │   └── playbook_v2_g0.json    # Hardened G0 playbook for frontier reasoning models (exp_v2+)
-├── src/
+├── src/                       # Core v1 4-track Python pipeline (exp_v1 / exp_v2 / exp_v3)
 │   ├── schema.py              # Task, EvalResult, Playbook dataclasses & JSON I/O
 │   ├── llm_client.py          # OpenAI-compatible PAI + Codex/Gemini CLI clients & usage logging
 │   ├── sandbox.py             # Subprocess-isolated Python execution & AST static safety checker
@@ -161,8 +190,9 @@ rsi-bench/
 │   ├── frontier_eval.py       # Held-out cross-family frontier evaluation (Codex / Gemini)
 │   └── analyze.py             # Summary tables + publication-grade matplotlib figures
 └── tests/
-    ├── test_pipeline.py       # Offline unit tests for sandbox, 7-stage gate, metrics & runner
-    └── test_analyze.py        # Unit tests for report generation & plotting
+    ├── test_pipeline.py       # Offline unit tests for v1 sandbox, 7-stage gate, metrics & runner
+    ├── test_analyze.py        # Unit tests for report generation & plotting
+    └── test_harbor_scaffold.py # End-to-end unit tests for rsi_harbor, 5 arms, IRT & blind audit
 ```
 
 ---
