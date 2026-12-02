@@ -2,22 +2,16 @@
 
 [![Offline Unit Tests](https://img.shields.io/badge/tests-99%20passed-brightgreen)](#verify-offline-installation)
 [![Seeds Validated](https://img.shields.io/badge/G0%20seeds-20%2F20%20validated-blue)](#verify-offline-installation)
-[![Blog (中文)](https://img.shields.io/badge/blog-%E4%B8%AD%E6%96%87%E6%8A%80%E6%9C%AF%E9%95%BF%E6%96%87-orange)](blog/draft-zh.md)
+[![Blog](https://img.shields.io/badge/blog-EN%20%7C%20%E4%B8%AD%E6%96%87%20%7C%20Brief-orange)](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench)
 
 **True AI Recursive Self-Improvement (RSI) is impossible on static, saturated benchmarks—the ruler must recursively improve first.** Yet naive self-evolving benchmarks ("rewrite harder + LLM-as-a-Judge") rapidly collapse into unfair self-delusion: wrong ground truth, generator self-bias, inverted rankings, and harness reward hacking.
 
 **RSI-Bench** is a reproducible, deterministic, **dual-loop Recursive Self-Improvement (RSI)** pipeline built around five non-negotiable fairness invariants: Solve-First deterministic Python verification across four tracks (`code`, `math`, `logic`, `agent_ops`), a **7-stage end-to-end harness-coupled adversarial gate**, outer-loop **Meta-Evolver** playbook rewriting, an asymmetric sandboxed evolver, and cross-family held-out validation + independent audits.
 
-Across controlled experiments (`exp_v1` → `exp_v2_weak_evolver` → `exp_v2` → `exp_v3`), RSI-Bench both demonstrates autonomous benchmark resurrection and uncovers **four empirical laws (and failure modes) of Benchmark RSI**.
+> **Blog & Full Experimental Report:** Read **The Ruler Must Improve First** ([English](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench?lang=en) · [中文](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench?lang=zh) · [Brief](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench?lang=brief)) for the complete write-up, figures, and failure-mode analysis.
+> **Pipeline Specification:** [SPEC.md](SPEC.md)
 
-> **Read the full story:**
-> - **Live Experiment Blog (EN / ZH / Brief):** https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench
-> - **Chinese Technical Blog:** [blog/draft-zh.md](blog/draft-zh.md) (*没有 RSI-Bench，就不可能有真正的 AI RSI——但自我进化的考卷必须这么做，否则就是不公平的自嗨*)
-> - **Fact-Checked Story Sheet:** [blog/STORY.md](blog/STORY.md)
-> - **Full Experimental Synthesis:** [RESULTS.md](RESULTS.md)
-> - **Pipeline Specification:** [SPEC.md](SPEC.md)
-
-![exp_v1 Resurrection Curve](blog/figures/fig1_resurrection_curve.png)
+![exp_v1 Resurrection Curve](https://ravenembodied-blog.chengpy23.workers.dev/experiments/rsi-bench/fig1_resurrection_curve.png)
 
 ---
 
@@ -146,13 +140,8 @@ Run the full offline unit test suite (including sandbox isolation, 7-stage harne
 
 ```text
 rsi-bench/
-├── README.md                  # You are here
-├── RESULTS.md                 # Full empirical synthesis across exp_v1 / exp_v2_weak / exp_v2
+├── README.md                  # Quickstart, architecture & link to experiment blog
 ├── SPEC.md                    # Formal schema, 7-stage gate, and fitness specification
-├── blog/
-│   ├── STORY.md               # Fact-checked story outline & exact telemetry tables
-│   ├── draft-zh.md            # Publication-ready Chinese technical blog post
-│   └── figures/               # Self-contained PNG figures for blog & README
 ├── seeds/
 │   ├── seeds_g0.json          # 20 validated G0 seed tasks (5 per track)
 │   └── validate_seeds.py      # Offline schema + verifier gate check for seeds
@@ -172,13 +161,13 @@ rsi-bench/
 │   ├── frontier_eval.py       # Held-out cross-family frontier evaluation (Codex / Gemini)
 │   └── analyze.py             # Summary tables + publication-grade matplotlib figures
 └── tests/
-    └── test_pipeline.py       # 99 offline unit tests
+    ├── test_pipeline.py       # Offline unit tests for sandbox, 7-stage gate, metrics & runner
+    └── test_analyze.py        # Unit tests for report generation & plotting
 ```
 
 ---
 
 ## Limitations & Roadmap
 
-- **Small-scale controlled seeds:** Current runs test 20 seeds (`exp_v1`) and 8 seeds (`exp_v2`) from custom classic-style seeds; scaling to 40–100 public saturated benchmark items is the next milestone.
+- **Small-scale controlled seeds:** Current runs test 20 seeds (`exp_v1`) and 8 seeds (`exp_v2`/`exp_v3`) from custom classic-style seeds; scaling to 40–100 public saturated benchmark items is the next milestone.
 - **Calibration & human audit:** Cross-generation IRT (Item Response Theory) anchor calibration and dual human-expert blind audits are planned for a full paper release.
-- **Clean zero-seam verification (`exp_v3`):** Re-running asymmetric frontier RSI with the newly merged end-to-end harness-coupled gate and raised thinking-token limits to report clean zero-seam numbers.

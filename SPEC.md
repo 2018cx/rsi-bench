@@ -9,7 +9,7 @@ Build a clean, reproducible, low-cost **Recursive Self-Improvement (RSI) for Ben
 
 ---
 
-## 2. Directory Layout (`/home/sheng/Documents/Codex/2026-12-01/rsi-bench`)
+## 2. Directory Layout
 
 ```text
 rsi-bench/
