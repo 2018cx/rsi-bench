@@ -15,7 +15,7 @@
 
 ## Paired G3 comparison
 
-Each seed lineage contributes one paired observation. The arms share the exact task variant on 9/12 lineages. The 95% cluster-bootstrap intervals resample four databases and are descriptive. An interval of [0, 0] reflects identical observed per-lineage outcomes and does not establish population equivalence.
+Each seed lineage contributes one paired observation. The arms share the exact task variant on 9/12 lineages. The 95% cluster-bootstrap intervals resample four databases and are descriptive. An interval of [0, 0] reflects identical observed per-lineage outcomes. Equivalence beyond this cohort requires additional data.
 
 | Model | Adaptive only | Frozen only | Adaptive − frozen | 95% interval |
 |---|---:|---:|---:|---:|

@@ -34,35 +34,42 @@ def bridge(args):
     root = quote(args.run)
     version = subprocess.check_output(["codex", "--version"], text=True, encoding="utf-8").strip()
     print(version, flush=True)
+
+    def call(command, content=None, accepted=(0,)):
+        for attempt in range(3):
+            try:
+                result = subprocess.run([*ssh, command], input=content, capture_output=True,
+                                        encoding="utf-8", timeout=30)
+                if result.returncode in accepted:
+                    return result
+                if result.returncode != 255:
+                    raise RuntimeError(f"Remote held-out command failed: {result.stderr.strip()}")
+            except subprocess.TimeoutExpired:
+                pass
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+        raise RuntimeError("SSH transport failed while reading or saving held-out data")
+
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         while True:
-            todo = subprocess.check_output([*ssh, f"{remote} heldout-queue {root}"], encoding="utf-8")
+            todo = call(f"{remote} heldout-queue {root}").stdout
             if not todo:
                 if args.once:
                     return
-                ready = subprocess.run([*ssh, f"test -f {root}/complete.json"], check=False)
+                ready = call(f"test -f {root}/complete.json", accepted=(0, 1))
                 if ready.returncode == 1:
                     time.sleep(8)
                     continue
-                ready.check_returncode()
                 # A generation may have completed between the queue read and complete marker.
-                todo = subprocess.check_output([*ssh, f"{remote} heldout-queue {root}"], encoding="utf-8")
+                todo = call(f"{remote} heldout-queue {root}").stdout
                 if not todo:
                     return
             jobs = [pool.submit(evaluate, json.loads(line)) for line in todo.splitlines()]
-            with subprocess.Popen([*ssh, f"{remote} heldout-import {root}"],
-                                  stdin=subprocess.PIPE, text=True, encoding="utf-8") as writer:
-                try:
-                    for job in as_completed(jobs):
-                        result = job.result()
-                        writer.stdin.write(json.dumps({**result, "cli_version": version},
-                                                      ensure_ascii=True) + "\n")
-                        writer.stdin.flush()
-                        print(f"Codex {result['id']}: {result['seconds']:.1f}s", flush=True)
-                finally:
-                    writer.stdin.close()
-                if writer.wait():
-                    raise RuntimeError("held-out import failed")
+            for job in as_completed(jobs):
+                result = job.result()
+                entry = json.dumps({**result, "cli_version": version}, ensure_ascii=True)
+                call(f"{remote} heldout-import {root}", entry + "\n")
+                print(f"Codex {result['id']}: {result['seconds']:.1f}s", flush=True)
             if args.once:
                 return
 

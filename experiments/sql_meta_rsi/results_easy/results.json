@@ -1,0 +1,2801 @@
+{
+  "manifest": {
+    "rng_seed": 271803,
+    "generations": 3,
+    "slots_per_lineage": 2,
+    "attempts_per_slot": 6,
+    "models": {
+      "qwen": "Qwen3.8-Flash-Next",
+      "deepseek": "deepseek-v4.1-flash-1017-h20",
+      "codex": "gpt-6.2-sol"
+    },
+    "p0": {
+      "weights": {
+        "rename": 1,
+        "distractor": 1,
+        "combined": 1
+      },
+      "rename_scope": "both",
+      "rename_columns": 1,
+      "decoy_keep": 55,
+      "distractor_style": "sample"
+    },
+    "sqlite": "3.41.2",
+    "source_manifest_sha256": "fb82927836e8410befbc3a1ac0f03a2136c8c7798992e65f9a097a7f8b670223",
+    "runner_sha256": "1843c0964ea747ac866a7dc2e13cddc3b0d5ce06f9cf3ffc7b0ac090970a0dbd",
+    "tasks_sha256": "d7947a88bb122c660123a894cb6ec2c6009002368be6f2046cff3561a21c5c0a",
+    "pilot_sha256": "77ec53cacaf88dad743b105a513d53a47669f3708255ad4563d0039e11140bb0"
+  },
+  "history": {
+    "adaptive": [
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 12,
+          "deepseek": 12,
+          "codex": 12
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 1,
+        "all_fail": 0,
+        "mean_fitness": 0.15,
+        "gate_pass": null,
+        "gate_slots": null,
+        "selected_children": 0,
+        "playbook": null,
+        "operators": null,
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "seed-100001",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "seed-100002",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "seed-100003",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "seed-100004",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "seed-100005",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "seed-100006",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "seed-100007",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "seed-100008",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "seed-100009",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "seed-100010",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "seed-100011",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "seed-100012",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 11,
+          "deepseek": 12,
+          "codex": 12
+        },
+        "ladder_gap": 0.08333333333333333,
+        "ladder_saturation": 0.9166666666666666,
+        "all_fail": 0,
+        "mean_fitness": 0.191875,
+        "gate_pass": 24,
+        "gate_slots": 24,
+        "selected_children": 12,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 7,
+            "gate_pass": 7,
+            "gate_rejects": {},
+            "chosen": 4,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 7
+              },
+              "deepseek": {
+                "pass": 7
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 11,
+            "gate_pass": 11,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 11
+              },
+              "deepseek": {
+                "pass": 11
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 6,
+            "gate_pass": 6,
+            "gate_rejects": {},
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 5,
+                "format": 1
+              },
+              "deepseek": {
+                "pass": 6
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "c1ace0f2b503d86dec71",
+            "parent_id": "seed-100001",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "satscores",
+              "renamed_table": "actual_satscores_r1",
+              "columns": {
+                "rtype": "recorded_rtype_r1"
+              },
+              "decoy": "sample_records_satscores_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 99
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "25e29008470d769df147",
+            "parent_id": "seed-100002",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "frpm",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_frpm_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 65
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "c4a51aad6a8ffa57eb9f",
+            "parent_id": "seed-100003",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "satscores",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 51
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "6c934bd907d0e6b305cb",
+            "parent_id": "seed-100004",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "positionOrder": "recorded_positionOrder_r1"
+              },
+              "decoy": "sample_records_results_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 92
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "1d1c62fe2fecd2254195",
+            "parent_id": "seed-100005",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "points": "recorded_points_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "55e051012fb1bd10155e",
+            "parent_id": "seed-100006",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "driverStandings",
+              "renamed_table": "actual_driverStandings_r1",
+              "columns": {
+                "wins": "recorded_wins_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "71c5ab371b4e3fbf1a2b",
+            "parent_id": "seed-100007",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "attendance",
+              "renamed_table": "actual_attendance_r1",
+              "columns": {
+                "link_to_event": "recorded_link_to_event_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "aa92816ce5f98d18a624",
+            "parent_id": "seed-100008",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "income",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_income_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 59
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "c98dba2817c336fe76cf",
+            "parent_id": "seed-100009",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "expense",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_expense_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 89
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "44f9d685728b3d51e13c",
+            "parent_id": "seed-100010",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": "actual_hero_attribute_r1",
+              "columns": {
+                "attribute_value": "recorded_attribute_value_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "b47ef2a8b18a98e3f22f",
+            "parent_id": "seed-100011",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_hero_attribute_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 3
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "23ddc906c2f04ae0353b",
+            "parent_id": "seed-100012",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "hero_power",
+              "renamed_table": "actual_hero_power_r1",
+              "columns": {
+                "power_id": "recorded_power_id_r1"
+              },
+              "decoy": "sample_records_hero_power_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 48
+            },
+            "changed": true,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "format",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 12,
+          "deepseek": 11,
+          "codex": 12
+        },
+        "ladder_gap": -0.08333333333333333,
+        "ladder_saturation": 0.9166666666666666,
+        "all_fail": 0,
+        "mean_fitness": 0.1559375,
+        "gate_pass": 24,
+        "gate_slots": 24,
+        "selected_children": 12,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 3
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 9,
+            "gate_pass": 9,
+            "gate_rejects": {},
+            "chosen": 4,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 9
+              },
+              "deepseek": {
+                "pass": 8,
+                "column_binding": 1
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 1
+          },
+          "distractor": {
+            "slots": 5,
+            "gate_pass": 5,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 5
+              },
+              "deepseek": {
+                "pass": 5
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 10,
+            "gate_pass": 10,
+            "gate_rejects": {},
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 10
+              },
+              "deepseek": {
+                "pass": 10
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "90291188d3f26a4b2f2d",
+            "parent_id": "c1ace0f2b503d86dec71",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_satscores_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 85
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "9988df3f139c898483ff",
+            "parent_id": "25e29008470d769df147",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "frpm",
+              "renamed_table": "actual_frpm_r2",
+              "columns": {
+                "County Name": "recorded_County Name_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.22125,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "column_binding",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "68be884994a860c2749d",
+            "parent_id": "c4a51aad6a8ffa57eb9f",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "satscores",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 28
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "08a4aa376eca6ff4e85c",
+            "parent_id": "6c934bd907d0e6b305cb",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": "actual_results_r2",
+              "columns": {
+                "recorded_positionOrder_r1": "recorded_positionOrder_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "9ee3f3979047cda003dc",
+            "parent_id": "1d1c62fe2fecd2254195",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_results_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 88
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "05bc6911b513541d15fb",
+            "parent_id": "55e051012fb1bd10155e",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_driverStandings_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 12
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "83c47ac04fa4c62a5fc1",
+            "parent_id": "71c5ab371b4e3fbf1a2b",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "actual_attendance_r1",
+              "renamed_table": "actual_attendance_r2",
+              "columns": {
+                "recorded_link_to_event_r1": "recorded_link_to_event_r2"
+              },
+              "decoy": "sample_records_attendance_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 57
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "ab8207c2d42cd5b58fde",
+            "parent_id": "aa92816ce5f98d18a624",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "income",
+              "renamed_table": "actual_income_r2",
+              "columns": {
+                "amount": "recorded_amount_r2"
+              },
+              "decoy": "sample_records_income_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 34
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "02ecbaf13076bdad6891",
+            "parent_id": "c98dba2817c336fe76cf",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "expense",
+              "renamed_table": "actual_expense_r2",
+              "columns": {
+                "cost": "recorded_cost_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "992a342c35813fc67e6e",
+            "parent_id": "44f9d685728b3d51e13c",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_hero_attribute_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_hero_attribute_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 41
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "4a1231d80f43c7ec7c65",
+            "parent_id": "b47ef2a8b18a98e3f22f",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": "actual_hero_attribute_r2",
+              "columns": {
+                "attribute_value": "recorded_attribute_value_r2"
+              },
+              "decoy": "sample_records_hero_attribute_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 2
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "716f556ed5505dbbe61b",
+            "parent_id": "23ddc906c2f04ae0353b",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "actual_hero_power_r1",
+              "renamed_table": "actual_hero_power_r2",
+              "columns": {
+                "recorded_power_id_r1": "recorded_power_id_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 12,
+          "deepseek": 12,
+          "codex": 12
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 1,
+        "all_fail": 0,
+        "mean_fitness": 0.15,
+        "gate_pass": 24,
+        "gate_slots": 24,
+        "selected_children": 12,
+        "playbook": {
+          "weights": {
+            "rename": 2,
+            "distractor": 1,
+            "combined": 3
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 10,
+            "gate_pass": 10,
+            "gate_rejects": {},
+            "chosen": 7,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 10
+              },
+              "deepseek": {
+                "pass": 10
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 3,
+            "gate_pass": 3,
+            "gate_rejects": {},
+            "chosen": 0,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 3
+              },
+              "deepseek": {
+                "pass": 3
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 11,
+            "gate_pass": 11,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 11
+              },
+              "deepseek": {
+                "pass": 11
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "3afd4a5454b81f2667af",
+            "parent_id": "90291188d3f26a4b2f2d",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "actual_satscores_r1",
+              "renamed_table": "actual_satscores_r3",
+              "columns": {
+                "recorded_rtype_r1": "recorded_rtype_r3"
+              },
+              "decoy": "sample_records_satscores_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 26
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "51097e668f6657d2bd21",
+            "parent_id": "9988df3f139c898483ff",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "actual_frpm_r2",
+              "renamed_table": "actual_frpm_r3",
+              "columns": {
+                "recorded_County Name_r2": "recorded_County Name_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "d709bd0ccaf0749d7846",
+            "parent_id": "68be884994a860c2749d",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "satscores",
+              "renamed_table": "actual_satscores_r3",
+              "columns": {
+                "rtype": "recorded_rtype_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "9b9ff25f30f66e8e6ce6",
+            "parent_id": "08a4aa376eca6ff4e85c",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "actual_results_r2",
+              "renamed_table": "actual_results_r3",
+              "columns": {
+                "recorded_positionOrder_r2": "recorded_positionOrder_r3"
+              },
+              "decoy": "sample_records_results_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 61
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "7914a18330bd88785567",
+            "parent_id": "9ee3f3979047cda003dc",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": "actual_results_r3",
+              "columns": {
+                "recorded_points_r1": "recorded_points_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "849bd8bb51e605274156",
+            "parent_id": "05bc6911b513541d15fb",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": "actual_driverStandings_r3",
+              "columns": {
+                "recorded_wins_r1": "recorded_wins_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "07330ba937efe805612f",
+            "parent_id": "83c47ac04fa4c62a5fc1",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "actual_attendance_r2",
+              "renamed_table": "actual_attendance_r3",
+              "columns": {
+                "recorded_link_to_event_r2": "recorded_link_to_event_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "1747825030a660e39c48",
+            "parent_id": "ab8207c2d42cd5b58fde",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "actual_income_r2",
+              "renamed_table": "actual_income_r3",
+              "columns": {
+                "recorded_amount_r2": "recorded_amount_r3"
+              },
+              "decoy": "sample_records_income_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 30
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "125293d6a021c10249be",
+            "parent_id": "02ecbaf13076bdad6891",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "actual_expense_r2",
+              "renamed_table": "actual_expense_r3",
+              "columns": {
+                "recorded_cost_r2": "recorded_cost_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "1a2c3bc422d52d143383",
+            "parent_id": "992a342c35813fc67e6e",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "actual_hero_attribute_r1",
+              "renamed_table": "actual_hero_attribute_r3",
+              "columns": {
+                "recorded_attribute_value_r1": "recorded_attribute_value_r3"
+              },
+              "decoy": "sample_records_hero_attribute_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 74
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "13ce776cb9f2223c67f6",
+            "parent_id": "4a1231d80f43c7ec7c65",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "actual_hero_attribute_r2",
+              "renamed_table": "actual_hero_attribute_r3",
+              "columns": {
+                "recorded_attribute_value_r2": "recorded_attribute_value_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "74d17bea7b9561211aae",
+            "parent_id": "716f556ed5505dbbe61b",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "actual_hero_power_r2",
+              "renamed_table": "actual_hero_power_r3",
+              "columns": {
+                "recorded_power_id_r2": "recorded_power_id_r3"
+              },
+              "decoy": "sample_records_hero_power_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 80
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      }
+    ],
+    "frozen": [
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 12,
+          "deepseek": 12,
+          "codex": 12
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 1,
+        "all_fail": 0,
+        "mean_fitness": 0.15,
+        "gate_pass": null,
+        "gate_slots": null,
+        "selected_children": 0,
+        "playbook": null,
+        "operators": null,
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "seed-100001",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "seed-100002",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "seed-100003",
+            "parent_id": null,
+            "db": "california_schools",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "seed-100004",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "seed-100005",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "seed-100006",
+            "parent_id": null,
+            "db": "formula_1",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "seed-100007",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "seed-100008",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "seed-100009",
+            "parent_id": null,
+            "db": "student_club",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "seed-100010",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "seed-100011",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "seed-100012",
+            "parent_id": null,
+            "db": "superhero",
+            "operator": null,
+            "change": null,
+            "changed": false,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 11,
+          "deepseek": 12,
+          "codex": 12
+        },
+        "ladder_gap": 0.08333333333333333,
+        "ladder_saturation": 0.9166666666666666,
+        "all_fail": 0,
+        "mean_fitness": 0.191875,
+        "gate_pass": 24,
+        "gate_slots": 24,
+        "selected_children": 12,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 7,
+            "gate_pass": 7,
+            "gate_rejects": {},
+            "chosen": 4,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 7
+              },
+              "deepseek": {
+                "pass": 7
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 11,
+            "gate_pass": 11,
+            "gate_rejects": {},
+            "chosen": 5,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 11
+              },
+              "deepseek": {
+                "pass": 11
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 6,
+            "gate_pass": 6,
+            "gate_rejects": {},
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 5,
+                "format": 1
+              },
+              "deepseek": {
+                "pass": 6
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "c1ace0f2b503d86dec71",
+            "parent_id": "seed-100001",
+            "db": "california_schools",
+            "operator": "combined",
+            "change": {
+              "table": "satscores",
+              "renamed_table": "actual_satscores_r1",
+              "columns": {
+                "rtype": "recorded_rtype_r1"
+              },
+              "decoy": "sample_records_satscores_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 99
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "25e29008470d769df147",
+            "parent_id": "seed-100002",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "frpm",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_frpm_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 65
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "c4a51aad6a8ffa57eb9f",
+            "parent_id": "seed-100003",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "satscores",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 51
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "6c934bd907d0e6b305cb",
+            "parent_id": "seed-100004",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "positionOrder": "recorded_positionOrder_r1"
+              },
+              "decoy": "sample_records_results_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 92
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "1d1c62fe2fecd2254195",
+            "parent_id": "seed-100005",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "results",
+              "renamed_table": "actual_results_r1",
+              "columns": {
+                "points": "recorded_points_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "55e051012fb1bd10155e",
+            "parent_id": "seed-100006",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "driverStandings",
+              "renamed_table": "actual_driverStandings_r1",
+              "columns": {
+                "wins": "recorded_wins_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "71c5ab371b4e3fbf1a2b",
+            "parent_id": "seed-100007",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "attendance",
+              "renamed_table": "actual_attendance_r1",
+              "columns": {
+                "link_to_event": "recorded_link_to_event_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "aa92816ce5f98d18a624",
+            "parent_id": "seed-100008",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "income",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_income_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 59
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "c98dba2817c336fe76cf",
+            "parent_id": "seed-100009",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "expense",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_expense_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 89
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "44f9d685728b3d51e13c",
+            "parent_id": "seed-100010",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": "actual_hero_attribute_r1",
+              "columns": {
+                "attribute_value": "recorded_attribute_value_r1"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "b47ef2a8b18a98e3f22f",
+            "parent_id": "seed-100011",
+            "db": "superhero",
+            "operator": "distractor",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_hero_attribute_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 3
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "23ddc906c2f04ae0353b",
+            "parent_id": "seed-100012",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "hero_power",
+              "renamed_table": "actual_hero_power_r1",
+              "columns": {
+                "power_id": "recorded_power_id_r1"
+              },
+              "decoy": "sample_records_hero_power_r1",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 48
+            },
+            "changed": true,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "format",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 11,
+          "deepseek": 11,
+          "codex": 12
+        },
+        "ladder_gap": 0.0,
+        "ladder_saturation": 0.8333333333333334,
+        "all_fail": 0,
+        "mean_fitness": 0.1978125,
+        "gate_pass": 24,
+        "gate_slots": 24,
+        "selected_children": 12,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 11,
+            "gate_pass": 11,
+            "gate_rejects": {},
+            "chosen": 7,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 10,
+                "result_mismatch": 1
+              },
+              "deepseek": {
+                "pass": 10,
+                "column_binding": 1
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 1
+          },
+          "distractor": {
+            "slots": 6,
+            "gate_pass": 6,
+            "gate_rejects": {},
+            "chosen": 3,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 6
+              },
+              "deepseek": {
+                "pass": 6
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 7,
+            "gate_pass": 7,
+            "gate_rejects": {},
+            "chosen": 2,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 7
+              },
+              "deepseek": {
+                "pass": 7
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "89e76a6196b912c1906e",
+            "parent_id": "c1ace0f2b503d86dec71",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "actual_satscores_r1",
+              "renamed_table": "actual_satscores_r2",
+              "columns": {
+                "recorded_rtype_r1": "recorded_rtype_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "9988df3f139c898483ff",
+            "parent_id": "25e29008470d769df147",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "frpm",
+              "renamed_table": "actual_frpm_r2",
+              "columns": {
+                "County Name": "recorded_County Name_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.22125,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "column_binding",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "ce2c0bb68b453655cff9",
+            "parent_id": "c4a51aad6a8ffa57eb9f",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "satscores",
+              "renamed_table": "actual_satscores_r2",
+              "columns": {
+                "NumTstTakr": "recorded_NumTstTakr_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "08a4aa376eca6ff4e85c",
+            "parent_id": "6c934bd907d0e6b305cb",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": "actual_results_r2",
+              "columns": {
+                "recorded_positionOrder_r1": "recorded_positionOrder_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "9ee3f3979047cda003dc",
+            "parent_id": "1d1c62fe2fecd2254195",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_results_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 88
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "05bc6911b513541d15fb",
+            "parent_id": "55e051012fb1bd10155e",
+            "db": "formula_1",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_driverStandings_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 12
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "83c47ac04fa4c62a5fc1",
+            "parent_id": "71c5ab371b4e3fbf1a2b",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "actual_attendance_r1",
+              "renamed_table": "actual_attendance_r2",
+              "columns": {
+                "recorded_link_to_event_r1": "recorded_link_to_event_r2"
+              },
+              "decoy": "sample_records_attendance_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 57
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "1a6ffe23c699d90b1406",
+            "parent_id": "aa92816ce5f98d18a624",
+            "db": "student_club",
+            "operator": "distractor",
+            "change": {
+              "table": "income",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_income_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 34
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "02ecbaf13076bdad6891",
+            "parent_id": "c98dba2817c336fe76cf",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "expense",
+              "renamed_table": "actual_expense_r2",
+              "columns": {
+                "cost": "recorded_cost_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "287ef2ec6c40fea08ffe",
+            "parent_id": "44f9d685728b3d51e13c",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "actual_hero_attribute_r1",
+              "renamed_table": "actual_hero_attribute_r2",
+              "columns": {
+                "recorded_attribute_value_r1": "recorded_attribute_value_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "4a1231d80f43c7ec7c65",
+            "parent_id": "b47ef2a8b18a98e3f22f",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "hero_attribute",
+              "renamed_table": "actual_hero_attribute_r2",
+              "columns": {
+                "attribute_value": "recorded_attribute_value_r2"
+              },
+              "decoy": "sample_records_hero_attribute_r2",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 2
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "716f556ed5505dbbe61b",
+            "parent_id": "23ddc906c2f04ae0353b",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "actual_hero_power_r1",
+              "renamed_table": "actual_hero_power_r2",
+              "columns": {
+                "recorded_power_id_r1": "recorded_power_id_r2"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "passes": {
+          "qwen": 11,
+          "deepseek": 12,
+          "codex": 12
+        },
+        "ladder_gap": 0.08333333333333333,
+        "ladder_saturation": 0.9166666666666666,
+        "all_fail": 0,
+        "mean_fitness": 0.191875,
+        "gate_pass": 24,
+        "gate_slots": 24,
+        "selected_children": 12,
+        "playbook": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "operators": {
+          "rename": {
+            "slots": 9,
+            "gate_pass": 9,
+            "gate_rejects": {},
+            "chosen": 7,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 8,
+                "result_mismatch": 1
+              },
+              "deepseek": {
+                "pass": 9
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 0
+          },
+          "distractor": {
+            "slots": 8,
+            "gate_pass": 8,
+            "gate_rejects": {},
+            "chosen": 1,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 7,
+                "result_mismatch": 1
+              },
+              "deepseek": {
+                "pass": 8
+              }
+            },
+            "separates_in_intended_direction": 1,
+            "inverse_separation": 0
+          },
+          "combined": {
+            "slots": 7,
+            "gate_pass": 7,
+            "gate_rejects": {},
+            "chosen": 4,
+            "ladder_outcomes": {
+              "qwen": {
+                "pass": 7
+              },
+              "deepseek": {
+                "pass": 7
+              }
+            },
+            "separates_in_intended_direction": 0,
+            "inverse_separation": 0
+          }
+        },
+        "tasks": [
+          {
+            "qid": 100001,
+            "id": "eed4b5c5d6342bd871f0",
+            "parent_id": "89e76a6196b912c1906e",
+            "db": "california_schools",
+            "operator": "distractor",
+            "change": {
+              "table": "actual_satscores_r2",
+              "renamed_table": null,
+              "columns": {},
+              "decoy": "sample_records_satscores_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 26
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100002,
+            "id": "51097e668f6657d2bd21",
+            "parent_id": "9988df3f139c898483ff",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "actual_frpm_r2",
+              "renamed_table": "actual_frpm_r3",
+              "columns": {
+                "recorded_County Name_r2": "recorded_County Name_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100003,
+            "id": "7ef4e5bfe8cfd164fb04",
+            "parent_id": "ce2c0bb68b453655cff9",
+            "db": "california_schools",
+            "operator": "rename",
+            "change": {
+              "table": "actual_satscores_r2",
+              "renamed_table": "actual_satscores_r3",
+              "columns": {
+                "rtype": "recorded_rtype_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.6525,
+            "outcomes": {
+              "qwen": "result_mismatch",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100004,
+            "id": "9b9ff25f30f66e8e6ce6",
+            "parent_id": "08a4aa376eca6ff4e85c",
+            "db": "formula_1",
+            "operator": "combined",
+            "change": {
+              "table": "actual_results_r2",
+              "renamed_table": "actual_results_r3",
+              "columns": {
+                "recorded_positionOrder_r2": "recorded_positionOrder_r3"
+              },
+              "decoy": "sample_records_results_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 61
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100005,
+            "id": "7914a18330bd88785567",
+            "parent_id": "9ee3f3979047cda003dc",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_results_r1",
+              "renamed_table": "actual_results_r3",
+              "columns": {
+                "recorded_points_r1": "recorded_points_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100006,
+            "id": "849bd8bb51e605274156",
+            "parent_id": "05bc6911b513541d15fb",
+            "db": "formula_1",
+            "operator": "rename",
+            "change": {
+              "table": "actual_driverStandings_r1",
+              "renamed_table": "actual_driverStandings_r3",
+              "columns": {
+                "recorded_wins_r1": "recorded_wins_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100007,
+            "id": "07330ba937efe805612f",
+            "parent_id": "83c47ac04fa4c62a5fc1",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "actual_attendance_r2",
+              "renamed_table": "actual_attendance_r3",
+              "columns": {
+                "recorded_link_to_event_r2": "recorded_link_to_event_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100008,
+            "id": "76b212824c1c496ecb8d",
+            "parent_id": "1a6ffe23c699d90b1406",
+            "db": "student_club",
+            "operator": "combined",
+            "change": {
+              "table": "income",
+              "renamed_table": "actual_income_r3",
+              "columns": {
+                "amount": "recorded_amount_r3"
+              },
+              "decoy": "sample_records_income_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 30
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100009,
+            "id": "125293d6a021c10249be",
+            "parent_id": "02ecbaf13076bdad6891",
+            "db": "student_club",
+            "operator": "rename",
+            "change": {
+              "table": "actual_expense_r2",
+              "renamed_table": "actual_expense_r3",
+              "columns": {
+                "recorded_cost_r2": "recorded_cost_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100010,
+            "id": "16290f4581278a3aed19",
+            "parent_id": "287ef2ec6c40fea08ffe",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "actual_hero_attribute_r2",
+              "renamed_table": "actual_hero_attribute_r3",
+              "columns": {
+                "recorded_attribute_value_r2": "recorded_attribute_value_r3"
+              },
+              "decoy": "sample_records_hero_attribute_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 74
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100011,
+            "id": "13ce776cb9f2223c67f6",
+            "parent_id": "4a1231d80f43c7ec7c65",
+            "db": "superhero",
+            "operator": "rename",
+            "change": {
+              "table": "actual_hero_attribute_r2",
+              "renamed_table": "actual_hero_attribute_r3",
+              "columns": {
+                "recorded_attribute_value_r2": "recorded_attribute_value_r3"
+              },
+              "decoy": null,
+              "distractor_style": null,
+              "decoy_keep": null,
+              "salt": null
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          },
+          {
+            "qid": 100012,
+            "id": "74d17bea7b9561211aae",
+            "parent_id": "716f556ed5505dbbe61b",
+            "db": "superhero",
+            "operator": "combined",
+            "change": {
+              "table": "actual_hero_power_r2",
+              "renamed_table": "actual_hero_power_r3",
+              "columns": {
+                "recorded_power_id_r2": "recorded_power_id_r3"
+              },
+              "decoy": "sample_records_hero_power_r3",
+              "distractor_style": "sample",
+              "decoy_keep": 55,
+              "salt": 80
+            },
+            "changed": true,
+            "fitness": 0.15,
+            "outcomes": {
+              "qwen": "pass",
+              "deepseek": "pass",
+              "codex": "pass"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "g3_comparison": {
+    "qwen": {
+      "adaptive_only": 1,
+      "frozen_only": 0,
+      "delta": 0.08333333333333333,
+      "cluster_percentile_interval": [
+        0,
+        0.25
+      ]
+    },
+    "deepseek": {
+      "adaptive_only": 0,
+      "frozen_only": 0,
+      "delta": 0,
+      "cluster_percentile_interval": [
+        0,
+        0
+      ]
+    },
+    "codex": {
+      "adaptive_only": 0,
+      "frozen_only": 0,
+      "delta": 0,
+      "cluster_percentile_interval": [
+        0,
+        0
+      ]
+    }
+  },
+  "playbook_rewrites": {
+    "adaptive": {
+      "1": {
+        "proposal": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 3
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Only combined shows any separation (1 intended-direction, 0 inverse) and a Qwen format failure, while rename and distractor have zero separation across all slots. Increase combined weight to 3 to emphasize the only operator with observed discriminative signal; keep rename and distractor at 1 since evidence is weak. Keep rename_scope, rename_columns, decoy_keep, and distractor_style unchanged because no telemetry supports altering them and lower decoy_keep risks degenerate distractors.",
+        "applied": true
+      },
+      "2": {
+        "proposal": {
+          "weights": {
+            "rename": 2,
+            "distractor": 1,
+            "combined": 3
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Rename is the only operator with any DeepSeek failure (1 column_binding) and shows inverse separation (1), while distractor and combined show zero separation and zero DeepSeek failures. Increasing rename weight from 1 to 2 is supported by rename's non-zero diagnostic signal and its higher chosen rate (4/9) relative to combined (3/10); distractor stays at 1 because it produced no separation and no DeepSeek failures. Combined stays at 3 because it is the highest-yield operator (10/10 gate, 10/10 both models) and no evidence supports reducing it. rename_scope, rename_columns, decoy_keep, and distractor_style are unchanged because telemetry provides no aggregate evidence to justify altering them; lowering decoy_keep risks degenerate distractors without observed benefit.",
+        "applied": true
+      }
+    },
+    "frozen": {
+      "1": {
+        "proposal": {
+          "weights": {
+            "rename": 1,
+            "distractor": 1,
+            "combined": 3
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Only combined shows any separation (1 intended-direction, 0 inverse) and a Qwen format failure, while rename and distractor have zero separation across all slots. Increase combined weight to 3 to emphasize the only operator with observed discriminative signal; keep rename and distractor at 1 since evidence is weak. Keep rename_scope, rename_columns, decoy_keep, and distractor_style unchanged because no telemetry supports altering them and lower decoy_keep risks degenerate distractors.",
+        "applied": false
+      },
+      "2": {
+        "proposal": {
+          "weights": {
+            "rename": 3,
+            "distractor": 1,
+            "combined": 1
+          },
+          "rename_scope": "both",
+          "rename_columns": 1,
+          "decoy_keep": 55,
+          "distractor_style": "sample"
+        },
+        "rationale": "Rename is the only operator with observed separation (1 intended, 1 inverse) and non-trivial ladder failures (Qwen result_mismatch, DeepSeek column_binding), so increase its weight to 3 to emphasize DeepSeek-favoring rename tasks. Distractor and combined show zero separation and full pass on both models across all slots, so keep their weights at 1. Gate yield is 100% for all operators; no gate_rejects observed, so no scope/column/decoy changes are supported. decoy_keep stays 55 because lowering it risks degenerate distractors without telemetry evidence. distractor_style stays sample since forecast/staging have no supporting evidence. rename_scope stays both and rename_columns stays 1 because the single rename failure modes (column_binding, result_mismatch) do not isolate a specific scope or column count.",
+        "applied": false
+      }
+    }
+  },
+  "model_receipts": {
+    "qwen": {
+      "responses": 100,
+      "served_models": {
+        "Qwen3.8-Flash-Next": 100
+      },
+      "transport_attempts": 100,
+      "finish_reasons": {
+        "stop": 100
+      }
+    },
+    "deepseek": {
+      "responses": 100,
+      "served_models": {
+        "deepseek-v4.1-flash-1017-h20": 100
+      },
+      "transport_attempts": 100,
+      "finish_reasons": {
+        "stop": 100
+      }
+    },
+    "codex": {
+      "responses": 56,
+      "served_models": {
+        "gpt-6.2-sol": 56
+      },
+      "transport_attempts": 62,
+      "finish_reasons": {
+        "stop": 56
+      },
+      "cli_versions": [
+        "codex-cli 0.171.0-alpha.13.2"
+      ]
+    }
+  },
+  "execution_replayed": true
+}

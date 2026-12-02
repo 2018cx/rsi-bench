@@ -163,7 +163,10 @@ def figures(data, out):
     fig, axes = plt.subplots(2, 3, figsize=(14.3, 7.7))
     fig.subplots_adjust(left=.072, right=.983, top=.864, bottom=.125, wspace=.37, hspace=.53)
     fig.text(.072, .952, "SQL Meta-RSI", fontsize=19, weight="bold")
-    fig.text(.072, .913, "Three generations on 12 BIRD lineages · paired adaptive and frozen playbooks",
+    calibrated = all(row["qid"] > 100000 for row in series["adaptive"][0]["tasks"])
+    cohort = "single-table seeds on BIRD databases" if calibrated else "BIRD questions"
+    count = series["adaptive"][0]["n"]
+    fig.text(.072, .913, f"Three generations on {count} {cohort} · paired adaptive and frozen playbooks",
              fontsize=10.7, color="#4f5f70")
 
     def panel(ax, letters, title):
@@ -253,13 +256,14 @@ def figures(data, out):
     a = series["adaptive"][-1]["tasks"]
     f = series["frozen"][-1]["tasks"]
     qids = [row["qid"] for row in a]
+    labels = [f"S{qid - 100000:02d}" for qid in qids] if calibrated else qids
     values = [[int(aa["outcomes"][role] == "pass") * 2 + int(ff["outcomes"][role] == "pass")
                for aa, ff in zip(a, f, strict=True)] for role in ROLES]
     pair_colors = ["#edf0f2", "#8f5b88", "#168289", "#293e54"]
     ax.pcolormesh(values, cmap=ListedColormap(pair_colors), norm=BoundaryNorm(range(5), 4),
                   edgecolors="white", linewidths=1.1)
     ax.set_yticks([.5, 1.5, 2.5], ["Qwen", "DeepSeek", "Codex"])
-    ax.set_xticks([i + .5 for i in range(len(qids))], qids, rotation=55, fontsize=7.9)
+    ax.set_xticks([i + .5 for i in range(len(qids))], labels, rotation=55, fontsize=7.9)
     for label, aa, ff in zip(ax.get_xticklabels(), a, f, strict=True):
         if aa["id"] != ff["id"]:
             label.set_fontweight("bold")
@@ -298,7 +302,7 @@ def markdown(data, out):
         f"Each seed lineage contributes one paired observation. The arms share the exact task "
         f"variant on {same}/{len(a)} lineages. The 95% cluster-bootstrap intervals resample four "
         "databases and are descriptive. An interval of [0, 0] reflects identical observed per-lineage "
-        "outcomes and does not establish population equivalence.", "",
+        "outcomes. Equivalence beyond this cohort requires additional data.", "",
         "| Model | Adaptive only | Frozen only | Adaptive − frozen | 95% interval |",
         "|---|---:|---:|---:|---:|",
     ))

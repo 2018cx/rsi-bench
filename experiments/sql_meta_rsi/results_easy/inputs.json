@@ -1,0 +1,56 @@
+{
+  "cohort": "single-table calibration",
+  "seed_count": 12,
+  "seeds_sha256": "571691294b827726695bf7d4d4f68abadce3b11b723097a1714e6d2bb76f14bb",
+  "source_manifest": "66ddb0e39e4ee6a443abff8e8f915674ec1602a36e9f1c763f4750414bcf4611",
+  "receipt": [
+    {
+      "question_id": 100001,
+      "contrast": "california_schools-5.sqlite"
+    },
+    {
+      "question_id": 100002,
+      "contrast": "california_schools-5.sqlite"
+    },
+    {
+      "question_id": 100003,
+      "contrast": "california_schools-5.sqlite"
+    },
+    {
+      "question_id": 100004,
+      "contrast": "formula_1-5.sqlite"
+    },
+    {
+      "question_id": 100005,
+      "contrast": "formula_1-5.sqlite"
+    },
+    {
+      "question_id": 100006,
+      "contrast": "formula_1-5.sqlite"
+    },
+    {
+      "question_id": 100007,
+      "contrast": "student_club-5.sqlite"
+    },
+    {
+      "question_id": 100008,
+      "contrast": "student_club-5.sqlite"
+    },
+    {
+      "question_id": 100009,
+      "contrast": "student_club-5.sqlite"
+    },
+    {
+      "question_id": 100010,
+      "contrast": "superhero-5.sqlite"
+    },
+    {
+      "question_id": 100011,
+      "contrast": "superhero-5.sqlite"
+    },
+    {
+      "question_id": 100012,
+      "contrast": "superhero-5.sqlite"
+    }
+  ]
+}
