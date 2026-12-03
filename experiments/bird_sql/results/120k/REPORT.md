@@ -68,7 +68,7 @@ Unique API completions include rejected and selected candidates.
 
 A 24,576-token check on the earlier 8,192-token pilot covered two G2 seed lineages across both arms where both weak models previously reached the token limit. qwen passed 0/4 and deepseek passed 4/4.
 
-The three measured models participate in candidate selection, including GPT-6.2-Sol in the tool-free role. This pilot has no independent held-out panel, cross-family evolver swap, or external ranking comparison.
+The three measured models participate in candidate selection, including GPT-6.2-Sol in the tool-free role. The [companion DeepSeek author swap](../deepseek-swap-120k/REPORT.md) reuses this pilot's G0 checkpoint and solver ladder. Independent held-out evaluation and external ranking comparison remain outside this pilot.
 
 ## 3. Double-blind human assessment
 

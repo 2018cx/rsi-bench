@@ -8,6 +8,7 @@ each query on the original database and a hidden, answer-changing snapshot.
 - [Budget comparison](BUDGET_COMPARISON.md)
 - [60k report](results/60k/REPORT.md) · [Adaptive curve](results/60k/exp-v2-saturation-curve.png) · [Frozen curve](results/60k/exp-v2-frozen-curve.png)
 - [120k report](results/120k/REPORT.md) · [Adaptive curve](results/120k/exp-v2-saturation-curve.png) · [Frozen curve](results/120k/exp-v2-frozen-curve.png)
+- [120k DeepSeek author swap](results/deepseek-swap-120k/REPORT.md) · [Cross-family curve](results/deepseek-swap-120k/author-comparison.png)
 
 The 60k pilot reuses a 30k G0 checkpoint. The 120k pilot measures a fresh
 G0 at 120k. Both use two candidate slots per seed and generation with the
@@ -80,6 +81,27 @@ python "$runner/plot_saturation_curve.py" \
 For the 60k protocol, first measure G0 with `--generations 0 --output-tokens 30000` in its own directory. Then run G1–G3 in a new
 directory with `--output-tokens 60000` and `--reuse-g0-from` pointing
 to that checkpoint. Use the same candidate and solver settings.
+
+## Run the 120k cross-family author swap
+
+Keep the audited 120k Codex pilot at `$run`. On the same filesystem, start
+the Codex bridge for a fresh `--run-dir` pointing to `$swap`. Use the same
+qualified solver endpoints and pass the credential through stdin.
+
+```bash
+swap="$PWD/runs/bird-deepseek-swap-120k"
+mkdir -p "$swap"
+(
+  trap 'rc=$?; printf "%s\n" "$rc" > "$swap/exit-code"' EXIT
+  printf '%s\n' "$BIRD_API_KEY" | python "$runner/run_bird_deepseek_swap.py" \
+    --dataset "$run/seeds" --reference "$run" --out "$swap" --meta-reasoning none
+)
+python "$runner/report_bird_deepseek_swap.py" --run "$swap" --reference "$run"
+```
+
+This reproduces the completed playbook protocol. The published run records
+two high-reasoning attempts that exhausted the output cap before returning
+the first playbook update.
 
 The reports record selected outcomes, gate replay, token-limit stops and
 G3 recovery. This is a two-arm, in-loop pilot. The full upstream template
