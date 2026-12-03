@@ -9,6 +9,7 @@ each query on the original database and a hidden, answer-changing snapshot.
 - [60k report](results/60k/REPORT.md) · [Adaptive curve](results/60k/exp-v2-saturation-curve.png) · [Frozen curve](results/60k/exp-v2-frozen-curve.png)
 - [120k report](results/120k/REPORT.md) · [Adaptive curve](results/120k/exp-v2-saturation-curve.png) · [Frozen curve](results/120k/exp-v2-frozen-curve.png)
 - [120k DeepSeek author swap](results/deepseek-swap-120k/REPORT.md) · [Cross-family curve](results/deepseek-swap-120k/author-comparison.png)
+- [120k fixed-operator control](results/perturbation-120k/REPORT.md) · [Three-arm comparison curve](results/perturbation-120k/perturbation-comparison.png)
 
 The 60k pilot reuses a 30k G0 checkpoint. The 120k pilot measures a fresh
 G0 at 120k. Both use two candidate slots per seed and generation with the
@@ -103,7 +104,23 @@ This reproduces the completed playbook protocol. The published run records
 two high-reasoning attempts that exhausted the output cap before returning
 the first playbook update.
 
+## Run the 120k fixed-operator control
+
+Use the completed 120k pilot at `$run` and qualified solver endpoints.
+Start the Codex bridge for the new `$perturb` directory on the same
+filesystem as the reference checkpoint.
+
+```bash
+perturb="$PWD/runs/bird-perturbation-120k"
+mkdir -p "$perturb"
+(
+  trap 'rc=$?; printf "%s\n" "$rc" > "$perturb/exit-code"' EXIT
+  printf '%s\n' "$BIRD_API_KEY" | python "$runner/run_bird_perturbation.py" \
+    --dataset "$run/seeds" --reference "$run" --out "$perturb"
+)
+python "$runner/report_bird_perturbation.py" --run "$perturb" --reference "$run"
+```
+
 The reports record selected outcomes, gate replay, token-limit stops and
-G3 recovery. This is a two-arm, in-loop pilot. The full upstream template
-also calls for held-out evaluation, additional ablations and scored
-independent human review.
+G3 recovery. The full upstream template also calls for held-out evaluation,
+the `naive` and `best_of_n` arms, and scored independent human review.
